@@ -11,7 +11,9 @@ export default function Experience({ experience, loading, error }: ExperiencePro
   return (
     <section id="experience" className="experience">
       <div className="container">
-        <h2 className="section-title">Work Experience</h2>
+        <div className="section-heading">
+          <h2 className="section-title">Work Experience</h2>
+        </div>
         {loading && <p className="data-status">Loading experience&hellip;</p>}
         {!loading && error && (
           <p className="data-status error" role="alert">

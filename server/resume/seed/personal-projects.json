@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "key": "portfolio-ai",
+      "existing": true,
+      "title": "PortfolioAI",
+      "shortText": "AI-enabled portfolio with voice assistant, local answer fallback, live SQLite content and automated tests. React 19, TypeScript, Express, Node.js, Google Gemini, Vitest.",
+      "tagline": "AI-enabled professional portfolio with talking avatar",
+      "summary": "Full-stack portfolio backed by an Express API and live SQLite content store.",
+      "bullets": [
+        "Developed a voice-enabled assistant for portfolio questions and project narration using Gemini, WAV audio capture and browser speech synthesis.",
+        "Implemented responses grounded in site data, local fallback when Gemini is unavailable, optional translation, live content refresh and automated tests."
+      ],
+      "tech": ["React 19", "TypeScript", "Express", "Node.js", "SQLite", "Google Gemini", "LibreTranslate", "Vitest"],
+      "repo": "PortfolioAI",
+      "url": "https://github.com/ashrafkandil/PortfolioAI",
+      "sort": 10
+    },
+    {
+      "key": "crazycakes-ai",
+      "existing": true,
+      "title": "CrazyCakesAI",
+      "shortText": "AI bakery website with bilingual voice assistant, gallery navigation and quote prefilling. Next.js, React, TypeScript, SQLite, Google Gemini, Tailwind CSS.",
+      "tagline": "Marwa Crazy Cakes \u2014 AI-powered marketing website",
+      "summary": "Next.js App Router site for custom cakes and edible art, with database-driven marketing content.",
+      "bullets": [
+        "Integrated \u201cSprinkles,\u201d an English/Arabic talking AI assistant with Gemini-powered voice interaction, gallery navigation and quote-form prefilling.",
+        "Designed content management, gallery and quote workflows backed by SQLite; implemented database seed/backup tooling and GitHub Actions build validation."
+      ],
+      "tech": ["Next.js", "React 19", "TypeScript", "SQLite", "Google Gemini", "Tailwind CSS 4", "shadcn/ui", "GitHub Actions"],
+      "repo": "CrazyCakesAI",
+      "url": "https://github.com/ashrafkandil/CrazyCakesAI",
+      "sort": 20
+    },
+    {
+      "key": "crazycakes-android",
+      "existing": false,
+      "create": {
+        "key": "crazycakes-android",
+        "icon": "fab fa-android",
+        "title": "Marwa Crazy Cakes \u2014 Native Android Application",
+        "description": "Native Kotlin and Jetpack Compose app for phones and tablets with offline-first content and adaptive navigation.",
+        "sort": 3,
+        "isActive": false
+      },
+      "title": "CrazyCakesAndroid",
+      "shortText": "Native Android app with adaptive navigation, Gemini voice/chat, offline SQLite content and validated remote updates. Kotlin, Jetpack Compose, AndroidX Media3.",
+      "tagline": "Marwa Crazy Cakes \u2014 native Android application",
+      "summary": "Native Kotlin and Jetpack Compose app for phones and tablets with offline-first content and adaptive navigation.",
+      "bullets": [
+        "Developed six screens, custom gallery and video playback, pricing, reviews and validated quote workflows; integrated Gemini voice/chat with bilingual speech and navigation actions.",
+        "Implemented a SQLite content-pack updater with manifest versioning, SHA-256 and integrity validation, cached media and bundled fallback. Documented build, lint and emulator validation."
+      ],
+      "tech": ["Kotlin", "Jetpack Compose", "Android Studio", "Gradle", "SQLite", "Coil", "AndroidX Media3", "Google Gemini"],
+      "repo": "CrazyCakesAndroid",
+      "url": "https://github.com/ashrafkandil/CrazyCakesAndroid",
+      "sort": 30
+    },
+    {
+      "key": "crazycakes-apple",
+      "existing": false,
+      "create": {
+        "key": "crazycakes-apple",
+        "icon": "fab fa-apple",
+        "title": "Marwa Crazy Cakes \u2014 Native iOS and iPadOS Application",
+        "description": "Native SwiftUI application for iPhone and iPad with shared content, responsive navigation and offline capabilities.",
+        "sort": 4,
+        "isActive": false
+      },
+      "title": "CrazyCakesApple",
+      "shortText": "Native iOS/iPadOS app with adaptive UI, Gemini voice/chat, offline SQLite content and validated remote updates. Swift, SwiftUI, AVFoundation, CryptoKit.",
+      "tagline": "Marwa Crazy Cakes \u2014 native iOS and iPadOS application",
+      "summary": "Native SwiftUI application for iPhone and iPad with shared content, responsive navigation and offline capabilities.",
+      "bullets": [
+        "Built the adaptive tab/sidebar interface, gallery and media lightboxes, pricing, reviews and quote-form workflows.",
+        "Integrated Gemini-powered bilingual voice/chat using AVFoundation and native speech synthesis; implemented remote SQLite content updates with version, SHA-256 and database-integrity checks and offline fallback."
+      ],
+      "tech": ["Swift", "SwiftUI", "Xcode", "SQLite", "AVFoundation", "CryptoKit", "URLSession", "Google Gemini"],
+      "repo": "CrazyCakesApple",
+      "url": "https://github.com/ashrafkandil/CrazyCakesApple",
+      "sort": 40
+    }
+  ]
+}

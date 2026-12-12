@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "projects": {
+    "brains": {
+      "icon": "fas fa-glasses",
+      "title": "BRAINS — Integrated Client-Server Business System",
+      "description": "Business application used for selling, purchasing, manufacturing, quality control and accounting for contact and eyeglass lenses.",
+      "sort": 11,
+      "isActive": false
+    }
+  },
+  "writeups": [
+    {
+      "key": "commodities-desktop",
+      "projectKey": "Commodities-Desktop",
+      "title": "Commodities Desktop",
+      "tagline": "Integrated trading, risk and operations workspace",
+      "summary": "Centralized, permission-controlled environment supporting traders, risk managers, operations and support staff across commodities front-, middle- and back-office functions.",
+      "capabilities": "Trade Manager, position monitoring, near-real-time trade updates, P&L and risk drill-down, Market Explorer, historical trends, commodity option and swap pricing, valuation processes, physical-metal inventory and warehouse workflows, personalized reports and portfolio-level access control.",
+      "domainLabel": "CAPITAL MARKETS • RBC CAPITAL MARKETS",
+      "tech": [
+        "C#",
+        ".NET",
+        "WPF",
+        "WCF",
+        "ASP.NET",
+        "SQL Server",
+        "Oracle",
+        "Entity Framework",
+        "PRISM",
+        "DevExpress",
+        "SOA",
+        "MVVM",
+        "Rx.NET"
+      ],
+      "sort": 10
+    },
+    {
+      "key": "commodities-desktop-web",
+      "projectKey": "Commodities-Desktop-Web",
+      "title": "Commodities Desktop Web",
+      "tagline": "Modern full-stack trading and risk workspace",
+      "summary": "Web-based evolution of the integrated commodities workspace, providing centralized access to trade management, portfolio analysis, market data and operational functions through a modern application architecture.",
+      "capabilities": "Trade searches and reporting, P&L and position drill-down, near-real-time data, market analytics and charting, pricing and valuations, physical-metal operations, permission-controlled access and shared dashboards.",
+      "domainLabel": "CAPITAL MARKETS • RBC CAPITAL MARKETS",
+      "tech": [
+        "React",
+        "TypeScript",
+        "JavaScript",
+        "Node.js",
+        "Vite",
+        "ASP.NET Core",
+        "C#",
+        ".NET",
+        "SQL Server",
+        "Oracle",
+        "SQLite"
+      ],
+      "sort": 20
+    },
+    {
+      "key": "pdb",
+      "projectKey": "Pdb-Scraper",
+      "title": "PDB",
+      "tagline": "Market-data integration, validation and distribution hub",
+      "summary": "Central repository for acquiring, validating, storing, monitoring and distributing market and risk data across the commodities and financial markets businesses.",
+      "capabilities": "Scheduled around-the-clock collection of electricity, natural gas, metals, agricultural, currency and index market data from exchanges, grid operators and vendors; completeness and timeliness checks, anomaly notifications, operational status and recovery controls, secure client distribution, data audit history and controlled change deployment.",
+      "domainLabel": "CAPITAL MARKETS • RBC CAPITAL MARKETS",
+      "tech": [
+        "C#",
+        "VB.NET",
+        "ASP.NET",
+        ".NET",
+        "SQL Server",
+        "Entity Framework",
+        "WCF",
+        "SOA",
+        "multithreading"
+      ],
+      "sort": 30
+    },
+    {
+      "key": "edatafeed",
+      "projectKey": "Edata-Feed",
+      "title": "eDataFeed",
+      "tagline": "North American electricity-market data pipeline",
+      "summary": "Automated collection and distribution of electricity-market information to power trading, pricing, analytics, risk and settlements teams.",
+      "capabilities": "Monitoring Mid-Atlantic, Midwest, New York, New England, California, Texas, Ontario and New Brunswick markets; collecting current and forward prices, load forecasts, generation, congestion, grid alerts and reference data; deduplication, standardization, rapid notifications, integration with central price-history repositories, automated retry and processing logs.",
+      "domainLabel": "CAPITAL MARKETS • RBC CAPITAL MARKETS",
+      "tech": [
+        "C#",
+        "VB.NET",
+        "ASP.NET",
+        "SQL Server",
+        "Entity Framework",
+        "WCF",
+        "SOA",
+        "multithreading",
+        "Rx.NET"
+      ],
+      "sort": 40
+    },
+    {
+      "key": "market-data-steward",
+      "projectKey": "Market-Data",
+      "title": "Market Data Steward",
+      "tagline": "RBC Capital Markets — market-data governance and quality",
+      "summary": "Centralized application for validating, reviewing and approving commodity price and volatility curves across multiple commodity groups.",
+      "capabilities": "Daily data-health overview; detection of abnormal, unchanged, missing or zero values; curve history and validation details; filterable submissions; reviewer approvals, timestamps and audit history; centralized issue tracking.",
+      "domainLabel": "CAPITAL MARKETS • BROKERAGE • TRADE COMPLIANCE",
+      "tech": [
+        "Angular",
+        "TypeScript",
+        "JavaScript",
+        "Node.js",
+        "C#",
+        "ASP.NET",
+        ".NET",
+        "SQL Server",
+        "Oracle",
+        "DevExtreme"
+      ],
+      "sort": 50
+    },
+    {
+      "key": "qts-commodities-dashboard",
+      "projectKey": "Commodities-Dashboard",
+      "title": "QTS Commodities Dashboard",
+      "tagline": "RBC Capital Markets — operations and support management",
+      "summary": "Secure web portal replacing spreadsheets and ad-hoc requests for reference-data maintenance, configuration, collection jobs and inventory workflows.",
+      "capabilities": "Role-based authentication and dynamic feature access; guided client configurations, bulk entry, physical-metal holdings and warrants, duplicate and environment checks, recovery workflows, mandatory incident references and searchable audit trails.",
+      "domainLabel": "CAPITAL MARKETS • BROKERAGE • TRADE COMPLIANCE",
+      "tech": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "Vite",
+        "C#",
+        "ASP.NET",
+        ".NET",
+        "SQL Server",
+        "Oracle",
+        "SQLite"
+      ],
+      "sort": 60
+    },
+    {
+      "key": "fusion",
+      "projectKey": "Fusion-platfrom",
+      "title": "FUSION",
+      "tagline": "Citi — futures execution, allocation and clearing",
+      "summary": "Institutional trading system supporting the end-to-end futures execution-to-clearing workflow and automated straight-through post-trade processing.",
+      "capabilities": "Real-time order intake, validation and routing; trade execution and status management; block-trade allocations; clearing handoff, exceptions, operational reporting, reconciliation and audit visibility.",
+      "domainLabel": "CAPITAL MARKETS • BROKERAGE • TRADE COMPLIANCE",
+      "tech": [
+        "C#",
+        ".NET",
+        "WPF",
+        "SQL Server",
+        "DevExpress",
+        "PRISM 4",
+        "FIX protocol",
+        "multithreaded development"
+      ],
+      "sort": 70
+    },
+    {
+      "key": "boss-locus",
+      "projectKey": "Boss-platfrom",
+      "title": "BOSS and LOCUS.NET",
+      "tagline": "Livingston International — U.S. and Canadian customs brokerage platforms",
+      "summary": "BOSS consolidated U.S. brokerage operations into a common environment; LOCUS.NET supported Canadian import-entry processing and regulatory compliance.",
+      "capabilities": "Importer, customer and shipment records; customs-entry intake, Harmonized System (HS) classification and validation; CBSA electronic filing, duty and tax information, document management, exceptions, status tracking and compliance records.",
+      "domainLabel": "CAPITAL MARKETS • BROKERAGE • TRADE COMPLIANCE",
+      "tech": [
+        "C#",
+        ".NET",
+        "WPF",
+        "WCF",
+        "ASP.NET",
+        "SQL Server",
+        "T-SQL",
+        "Entity Framework",
+        "LINQ",
+        "SOA",
+        "MVVM"
+      ],
+      "sort": 80
+    },
+    {
+      "key": "questrade-crm",
+      "projectKey": "crm-platfrom",
+      "title": "Client Relationship & Trading Account Administration",
+      "tagline": "Questrade — client-facing and internal CRM",
+      "summary": "Online brokerage platform supporting trading account administration and client-service operations.",
+      "capabilities": "Centralized customer profiles, account maintenance, service-request creation, assignment, tracking and resolution, history and controlled management of customer records.",
+      "domainLabel": "CAPITAL MARKETS • BROKERAGE • TRADE COMPLIANCE",
+      "tech": [
+        "C#",
+        ".NET",
+        "ASP.NET",
+        "WCF",
+        "JavaScript",
+        "jQuery",
+        "SQL Server",
+        "T-SQL",
+        "Sybase"
+      ],
+      "sort": 90
+    },
+    {
+      "key": "eim-fasat",
+      "projectKey": "eim-fasat",
+      "title": "EIM/FASAT",
+      "tagline": "SunGard — enterprise insurance distribution, incentives and commission management",
+      "summary": "Enterprise incentive management system administering distribution and compensation across life, health, group, property, casualty, mutual-fund and annuity product lines.",
+      "capabilities": "Client-specific conversions and enhancements, agent commission calculations and incentive-management rules, multi-tier and web components, security and performance optimization, technical specifications and production support.",
+      "domainLabel": "INSURANCE • EARLY ENTERPRISE SYSTEMS",
+      "tech": [
+        "C#",
+        "VB.NET",
+        ".NET",
+        "ASP.NET",
+        "WCF",
+        "VB6",
+        "COM+",
+        "SQL Server",
+        "T-SQL",
+        "SSIS",
+        "XML"
+      ],
+      "sort": 100
+    },
+    {
+      "key": "bedrock",
+      "projectKey": "Bedrock",
+      "title": "BEDROCK",
+      "tagline": "RBC Life Insurance — life insurance administration",
+      "summary": "Enterprise policy administration system supporting the life insurance lifecycle, including application intake, policy issuance, premium billing, servicing and claims processing.",
+      "capabilities": "Product and coverage functionality, underwriting workflows and risk-assessment support, medical-document and verification integration, premium calculations, policy issuance, database changes and credit-card transaction processing.",
+      "domainLabel": "INSURANCE • EARLY ENTERPRISE SYSTEMS",
+      "tech": [
+        "C#",
+        ".NET",
+        "Delphi",
+        "WinForms",
+        "COM+",
+        "XML",
+        "SQL Server",
+        "T-SQL"
+      ],
+      "sort": 110
+    },
+    {
+      "key": "brains",
+      "projectKey": "brains",
+      "title": "BRAINS",
+      "tagline": "Optik K&R — integrated client-server business system",
+      "summary": "Business application used for selling, purchasing, manufacturing, quality control and accounting for contact and eyeglass lenses.",
+      "capabilities": "Application and relational database design, functionality enhancements, server administration, security, performance monitoring and technical support.",
+      "domainLabel": "INSURANCE • EARLY ENTERPRISE SYSTEMS",
+      "tech": [
+        "Delphi 5",
+        "SQL",
+        "T-SQL",
+        "Microsoft SQL Server"
+      ],
+      "sort": 120
+    }
+  ]
+}

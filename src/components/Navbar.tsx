@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ViewId } from '../hooks/useActiveView';
+import { isViewId, type ViewId } from '../hooks/useActiveView';
 import type { NavLink } from '../types';
 
 interface NavbarProps {
@@ -20,6 +20,7 @@ const DEFAULT_LINKS: NavLink[] = [
   { key: 'experience', label: 'Experience' },
   { key: 'projects', label: 'Projects' },
   { key: 'personal', label: 'Personal' },
+  { key: 'resume', label: 'Resume' },
   { key: 'contact', label: 'Contact' },
 ];
 
@@ -76,7 +77,9 @@ export default function Navbar({ siteName, image, active, onNavigate, navLinks }
                   aria-current={active === link.key ? 'page' : undefined}
                   onClick={(event) => {
                     event.preventDefault();
-                    open(link.key);
+                    // Keys arrive from the database; ignore anything the app
+                    // does not render as a view instead of crashing on it.
+                    if (isViewId(link.key)) open(link.key);
                   }}
                 >
                   {link.label}

@@ -1,4 +1,4 @@
- {
+{
   "profile": {
     "siteName": "Ashraf Kandil Portfolio",
     "name": "Ashraf Kandil",
@@ -8,8 +8,8 @@
     "image": "images/Me_1.png",
     "avatarImage": "images/Me_2.png",
     "email": "ashraf.kandil@gmail.com",
-    "phone": "+1 (555) 123-4567",
-    "location": "San Francisco, CA",
+    "phone": "+1 (416) 275-5441",
+    "location": "Toronto, Canada",
     "contactTitle": "Get In Touch",
     "contactIntro": "I'm always open to discussing new projects, creative ideas, or opportunities to be part of your vision.",
     "contactFormTitle": "Send Me a Message",
@@ -31,25 +31,66 @@
     "themeColor": "#0a0a0a"
   },
   "navLinks": [
-    { "key": "home", "label": "Home" },
-    { "key": "about", "label": "About" },
-    { "key": "experience", "label": "Experience" },
-    { "key": "projects", "label": "Projects" },
-    { "key": "personal", "label": "Personal" },
-    { "key": "contact", "label": "Contact" }
+    {
+      "key": "home",
+      "label": "Home"
+    },
+    {
+      "key": "about",
+      "label": "About"
+    },
+    {
+      "key": "experience",
+      "label": "Experience"
+    },
+    {
+      "key": "projects",
+      "label": "Projects"
+    },
+    {
+      "key": "personal",
+      "label": "Personal"
+    },
+    {
+      "key": "resume",
+      "label": "Resume"
+    },
+    {
+      "key": "contact",
+      "label": "Contact"
+    }
   ],
   "avatarSettings": {
     "image": "images/Me_2.png",
     "welcomeMessage": "Hi! I'm the virtual assistant for {name}. Ask me about {first}'s projects, experience, skills, or how to get in touch."
   },
   "pronunciations": [
-    { "word": "Kandil", "phonetic": "Kan-Deel" }
+    {
+      "word": "Kandil",
+      "phonetic": "Kan-Deel"
+    }
   ],
   "social": [
-    { "platform": "GitHub", "icon": "fab fa-github", "url": "https://github.com/ashrafkandil" },
-    { "platform": "LinkedIn", "icon": "fab fa-linkedin", "url": "https://www.linkedin.com/in/ashrafkandil" },
-    { "platform": "Twitter", "icon": "fab fa-twitter", "url": "https://twitter.com/ashrafkandil" },
-    { "platform": "Stack Overflow", "icon": "fab fa-stack-overflow", "url": "https://stackoverflow.com/users/1234567/ashrafkandil" }
+    {
+      "platform": "GitHub",
+      "icon": "fab fa-github",
+      "url": "https://github.com/ashrafkandil"
+    },
+    {
+      "platform": "LinkedIn",
+      "icon": "fab fa-linkedin",
+      "url": "https://www.linkedin.com/in/ashrafkandil"
+    },
+    {
+      "platform": "Twitter",
+      "icon": "fab fa-twitter",
+      "url": "https://twitter.com/ashrafkandil"
+    },
+    {
+      "platform": "Stack Overflow",
+      "icon": "fab fa-stack-overflow",
+      "url": "https://stackoverflow.com/users/1234567/ashrafkandil"
+    }
   ],
   "about": {
     "bio": [
@@ -59,39 +100,110 @@
     "skills": [
       {
         "title": "Core Languages",
-        "skills": ["C#", "Python", "TypeScript", "JavaScript", "SQL", "C++", "Java"]
+        "skills": [
+          "C#",
+          "Python",
+          "TypeScript",
+          "JavaScript",
+          "SQL",
+          "C++",
+          "Java"
+        ]
       },
       {
         "title": "Frontend & Mobile",
-        "skills": ["React", "React 19", "Next.js", "React Native", "Expo", "Vue.js", "Angular"]
+        "skills": [
+          "React",
+          "React 19",
+          "Next.js",
+          "React Native",
+          "Expo",
+          "Vue.js",
+          "Angular"
+        ]
       },
       {
         "title": "Backend & APIs",
-        "skills": ["Node.js", "Express", "FastAPI", "Django", "Spring Boot", "ASP.NET", "WCF", ".NET"]
+        "skills": [
+          "Node.js",
+          "Express",
+          "FastAPI",
+          "Django",
+          "Spring Boot",
+          "ASP.NET",
+          "WCF",
+          ".NET"
+        ]
       },
       {
         "title": "AI/ML & NLP",
-        "skills": ["Google Gemini", "TensorFlow", "NLTK", "LibreTranslate", "LLM Integration"]
+        "skills": [
+          "Google Gemini",
+          "TensorFlow",
+          "NLTK",
+          "LibreTranslate",
+          "LLM Integration"
+        ]
       },
       {
         "title": "AI Coding Agents",
-        "skills": ["Claude Code", "Devin", "GitHub Copilot", "Cline", "Windsurf"]
+        "skills": [
+          "Claude Code",
+          "Devin",
+          "GitHub Copilot",
+          "Cline",
+          "Windsurf"
+        ]
       },
       {
         "title": "Cloud & DevOps",
-        "skills": ["AWS", "Docker", "Kubernetes", "Git", "Jenkins", "CI/CD"]
+        "skills": [
+          "AWS",
+          "Docker",
+          "Kubernetes",
+          "Git",
+          "Jenkins",
+          "CI/CD"
+        ]
       },
       {
         "title": "Databases & Data",
-        "skills": ["SQL Server", "PostgreSQL", "SQLite", "MongoDB", "Elasticsearch", "InfluxDB", "Redis", "SSIS", "T-SQL"]
+        "skills": [
+          "SQL Server",
+          "PostgreSQL",
+          "SQLite",
+          "MongoDB",
+          "Elasticsearch",
+          "InfluxDB",
+          "Redis",
+          "SSIS",
+          "T-SQL"
+        ]
       },
       {
         "title": "Frontend Styling & UI",
-        "skills": ["Tailwind CSS 4", "shadcn/ui", "DevExpress", "Telerik", "WPF", "PRISM 4", "MVVM", "MVP"]
+        "skills": [
+          "Tailwind CSS 4",
+          "shadcn/ui",
+          "DevExpress",
+          "Telerik",
+          "WPF",
+          "PRISM 4",
+          "MVVM",
+          "MVP"
+        ]
       },
       {
         "title": "Legacy & Enterprise",
-        "skills": ["Delphi", "VB.NET", "VB6", "COM+", "FoxPro", "Oracle", "Sybase"]
+        "skills": [
+          "Delphi",
+          "VB.NET",
+          "VB6",
+          "COM+",
+          "FoxPro",
+          "Oracle",
+          "Sybase"
+        ]
       }
     ]
   },
@@ -105,7 +217,9 @@
       "duties": [
         "Experience details to be added."
       ],
-      "tech": ["C#"]
+      "tech": [
+        "C#"
+      ]
     },
     {
       "id": "rbc-capital-markets_2",
@@ -115,7 +229,9 @@
       "duties": [
         "Experience details to be added."
       ],
-      "tech": ["C#"]
+      "tech": [
+        "C#"
+      ]
     },
     {
       "id": "citi-lead",
@@ -129,7 +245,15 @@
         "Refactored and optimized application components, upgraded the UI architecture to PRISM 4, and implemented MVVM patterns to improve maintainability and code organization.",
         "Established development standards, conducted code reviews, mentored developers, and collaborated with business stakeholders and cross-functional IT teams to deliver technical solutions."
       ],
-      "tech": ["C#", ".NET", "WPF", "SQL Server", "DevExpress", "PRISM 4", "MVVM"]
+      "tech": [
+        "C#",
+        ".NET",
+        "WPF",
+        "SQL Server",
+        "DevExpress",
+        "PRISM 4",
+        "MVVM"
+      ]
     },
     {
       "id": "livingston-international",
@@ -142,7 +266,17 @@
         "Translated business requirements into technical designs and application enhancements in collaboration with business stakeholders and IT teams.",
         "Investigated system issues, supported application maintenance, mentored developers, and contributed to technical interviews and hiring recommendations."
       ],
-      "tech": ["C#", "WPF", "WCF", "Entity Framework", "SQL Server", "Telerik", "DevExpress", "MVP", "MVVM"]
+      "tech": [
+        "C#",
+        "WPF",
+        "WCF",
+        "Entity Framework",
+        "SQL Server",
+        "Telerik",
+        "DevExpress",
+        "MVP",
+        "MVVM"
+      ]
     },
     {
       "id": "questrade",
@@ -155,7 +289,20 @@
         "Enhanced application performance, scalability, and security through code optimization, troubleshooting, and configuration improvements.",
         "Maintained web applications and services, resolving technical issues and tuning database components."
       ],
-      "tech": ["C#", ".NET", "ASP.NET", "WCF", "JavaScript", "jQuery", "LINQ", "TPL", "HTML", "XML", "SQL Server", "Sybase"]
+      "tech": [
+        "C#",
+        ".NET",
+        "ASP.NET",
+        "WCF",
+        "JavaScript",
+        "jQuery",
+        "LINQ",
+        "TPL",
+        "HTML",
+        "XML",
+        "SQL Server",
+        "Sybase"
+      ]
     },
     {
       "id": "sungard",
@@ -169,7 +316,40 @@
         "Produced technical specifications, design documents, and unit-testing documentation to support implementation quality and maintainability.",
         "Supported deployments, production troubleshooting, and technical issue resolution while assisting other developers."
       ],
-      "tech": ["C#", "VB.NET", "ASP.NET", "WCF", "VB6", "COM+", "T-SQL", "SQL Server", "SSIS", "XML"]
+      "tech": [
+        "C#",
+        "VB.NET",
+        "ASP.NET",
+        "WCF",
+        "VB6",
+        "COM+",
+        "T-SQL",
+        "SQL Server",
+        "SSIS",
+        "XML"
+      ]
+    },
+    {
+      "id": "rbc-life-insurance-2",
+      "title": "Senior Software Developer",
+      "period": "Mar 2007 – June 2007",
+      "company": "RBC Life Insurance. | Mississauga, Canada | Contract",
+      "duties": [
+        "Delivered enhancements to BEDROCK, an enterprise life insurance administration system, covering technical analysis, solution design, application development, testing, and database schema changes.",
+        "Designed and implemented a credit-card transaction-processing utility using C#, .NET, XML, T-SQL, and SQL Server to automate the extraction, upload, and download of transaction data.",
+        "Translated business requirements into technical designs and application functionality using C#, .NET, Delphi, COM+, and SQL Server.",
+        "Created technical specifications, database designs, and unit-testing documentation in accordance with SDLC, CMM, and organizational IT standards.",
+        "Promoted development quality and production stability through code reviews, developer mentoring, 24/7 production support, troubleshooting, and system-performance tuning."
+      ],
+      "tech": [
+        "C#",
+        ".NET",
+        "Delphi",
+        "COM+",
+        "SQL Server",
+        "XML",
+        "T-SQL"
+      ]
     },
     {
       "id": "rbc-life-insurance",
@@ -183,7 +363,15 @@
         "Created technical specifications, database designs, and unit-testing documentation in accordance with SDLC, CMM, and IT standards.",
         "Conducted code reviews, mentored developers, and participated in 24/7 production support, troubleshooting, and system tuning."
       ],
-      "tech": ["C#", ".NET", "Delphi", "COM+", "SQL Server", "XML", "T-SQL"]
+      "tech": [
+        "C#",
+        ".NET",
+        "Delphi",
+        "COM+",
+        "SQL Server",
+        "XML",
+        "T-SQL"
+      ]
     },
     {
       "id": "optik-kr",
@@ -194,7 +382,11 @@
         "Redesigned and optimized BRAINS, a client-server business application supporting sales, purchasing, manufacturing, quality control, and accounting.",
         "Developed and maintained application functionality using Delphi 5 and SQL; administered SQL Server environments, including installation, configuration, security, and performance monitoring."
       ],
-      "tech": ["Delphi 5", "SQL", "SQL Server"]
+      "tech": [
+        "Delphi 5",
+        "SQL",
+        "SQL Server"
+      ]
     },
     {
       "id": "ministry-of-education-bahrain",
@@ -206,7 +398,12 @@
         "Contributed to database design, unit testing, application deployment, troubleshooting, and end-user technical support.",
         "Delivered computer training and supported operating systems, desktop applications, and school computer laboratories."
       ],
-      "tech": ["FoxPro", "Delphi", "SQL", "Oracle"]
+      "tech": [
+        "FoxPro",
+        "Delphi",
+        "SQL",
+        "Oracle"
+      ]
     },
     {
       "id": "technical-air-conditioning",
@@ -217,122 +414,441 @@
         "Designed database structures and developed accounting and personnel applications using Delphi 4 and SQL Server.",
         "Translated business requirements into application functionality and provided testing, maintenance, troubleshooting, and production support."
       ],
-      "tech": ["Delphi 4", "SQL Server"]
+      "tech": [
+        "Delphi 4",
+        "SQL Server"
+      ]
     }
   ],
   "projects": [
     {
       "id": "Bedrock",
-      "icon": "fas fa-shield-halved",
+      "icon": "fas fa-building",
       "title": "Bedrock - Life Insurance Administration System",
       "description": "Policy administration, Premium billing, and Claims processing. Supports the complete life insurance lifecycle, from application submission and risk assessment to policy servicing and beneficiary payments.",
+      "isActive": 1,
       "features": [
         "Digital application intake with customer, health, financial, and beneficiary information.",
         "Automated underwriting workflows and risk assessment support.",
         "Medical-document and external verification integration",
         "Policy issuance with premium calculation, coverage, riders, and exclusions"
       ],
-      "tech": ["Delphi", ".Net", "C#", "XML", "COM+", "TSQL", "Sql Server"],
+      "tech": [
+        "C#",
+        ".NET",
+        "Delphi",
+        "XML",
+        "COM+",
+        "TSQL",
+        "Sql Server"
+      ],
       "links": []
     },
     {
       "id": "eim-fasat",
       "icon": "fas fa-money-bill-transfer",
-      "title": "Insurance Compensation & Incentive Management (EIM/FASAT)",
-      "description": "An enterprise insurance platform for compensation and incentive management across multiple product lines. Developed and maintained at SunGard, it combined legacy components with .NET applications and SQL Server-based data processing.",
+      "title": "EIM/FASAT - Insurance Compensation and Commission Management System",
+      "description": "Policy administration, premium billing, and claims processing platform supporting the complete life insurance lifecycle from application submission and underwriting to policy servicing, commission management, and beneficiary payments.",
+      "isActive": 1,
       "features": [
-        "Supports agent commission and incentive workflows across insurance product lines.",
-        "Maintains legacy VB6 and COM+ components alongside C# and VB.NET applications.",
-        "Implements enterprise web applications and services using ASP.NET and WCF.",
-        "Uses T-SQL, SQL Server, SSIS, and XML for data processing and integrations."
+        "Digital application intake capturing customer, health, financial, and beneficiary information.",
+        "Automated underwriting workflows supporting risk assessment and straight-through processing.",
+        "Integration with medical-document and external verification services.",
+        "Policy issuance with premium calculation, coverage limits, riders, and exclusions.",
+        "Premium billing, payment reconciliation, and grace-period management.",
+        "Claims validation and beneficiary payout processing.",
+        "Agent commission calculation based on enterprise incentive-management rules."
       ],
-      "tech": ["C#", "VB.NET", "ASP.NET", "WCF", "VB6", "COM+", "T-SQL", "SQL Server", "SSIS", "XML"],
+      "tech": [
+        "C#",
+        "ASP.NET",
+        "Microsoft SQL Server",
+        "Windows Communication Foundation (WCF)",
+        "COM+",
+        "Transact-SQL (T_SQL)",
+        "VB.NET"
+      ],
       "links": []
     },
     {
-      "id": "ecommerce-platform",
-      "icon": "fas fa-shopping-cart",
-      "title": "E-Commerce Platform",
-      "description": "A scalable e-commerce platform with advanced search, recommendation engine, and multi-vendor support. Processes millions of dollars in transactions monthly.",
+      "id": "crm-platfrom",
+      "icon": "fas fa-users",
+      "title": "Client Relationship & Trading Account Administration Platform",
+      "description": "Client-facing and internal CRM platform supporting trading account administration, customer profile management, and service request processing for an online brokerage. The platform enabled customer-service and operations teams to manage client information and resolve account-related requests throughout their lifecycle.",
+      "isActive": 1,
       "features": [
-        "Elasticsearch-powered search with fuzzy matching and filters",
-        "AI-based product recommendations increasing sales by 30%",
-        "Secure payment processing with PCI DSS compliance",
-        "Vendor dashboard for inventory and sales management"
+        "Trading account administration, including the maintenance and servicing of client account information.",
+        "Centralized customer profiles containing client details and account-related information.",
+        "Service-request creation, categorization, assignment, tracking, and resolution.",
+        "Workflow support for handling account maintenance requests and customer inquiries.",
+        "Visibility into request status, ownership, history, and follow-up activities.",
+        "Consistent and secure management of customer and trading-account records."
       ],
-      "tech": ["Python", "Django", "React", "PostgreSQL", "Elasticsearch", "Stripe", "AWS S3"],
-      "links": [
-        { "label": "Live Demo", "icon": "fas fa-external-link-alt", "url": "https://shop-demo.example.com" },
-        { "label": "Case Study", "icon": "fas fa-file-alt", "url": "https://example.com/case-studies/ecommerce" }
-      ]
+      "tech": [
+        "C#",
+        ".NET",
+        "ASP.NET",
+        "Windows Communication Foundation (WCF)",
+        "JavaScript",
+        "jQuery",
+        "Microsoft SQL Server",
+        "Transact-SQL (T_SQL)",
+        "Sybase SQL Anywhere"
+      ],
+      "links": []
     },
     {
-      "id": "analytics-dashboard",
-      "icon": "fas fa-chart-line",
-      "title": "Real-Time Analytics Dashboard",
-      "description": "A real-time data visualization platform for monitoring business metrics, KPIs, and system performance. Processes and displays millions of data points per second.",
+      "id": "Locus-platfrom",
+      "icon": "fas fa-sitemap",
+      "title": "LOCUS.NET -- Canadian Brokerage Modernization Platform",
+      "description": "Canadian Customs Brokerage & Trade Compliance. Enterprise customs brokerage platform supporting Canadian import-entry processing, trade compliance, and cross-border shipment clearance. The platform helped brokerage teams manage import information, validate classification and regulatory data, submit customs entries, and support faster, more accurate release processing.",
+      "isActive": 1,
       "features": [
-        "WebSocket-based real-time data streaming",
-        "Customizable dashboards with drag-and-drop widgets",
-        "Automated alerts and notifications for anomalies",
-        "Export capabilities for reports and presentations"
+        "Import shipment and customs-entry intake for commercial invoices, packing lists, origin information, and related trade documentation.",
+        "Product and Harmonized System (HS) classification management and validation.",
+        "Customs-entry preparation and electronic submission to the Canada Border Services Agency (CBSA).",
+        "Validation of declaration, release, duty, tax, and compliance information before submission.",
+        "Exception handling and quality-control workflows to identify incomplete or inaccurate data and reduce clearance delays.",
+        "Centralized compliance and shipment records supporting operational follow-up, audit readiness, and paperless brokerage processing."
       ],
-      "tech": ["TypeScript", "React", "Node.js", "Socket.io", "D3.js", "InfluxDB", "Grafana"],
-      "links": [
-        { "label": "Live Demo", "icon": "fas fa-external-link-alt", "url": "https://analytics-demo.example.com" },
-        { "label": "Source Code", "icon": "fab fa-github", "url": "https://github.com/ashrafkandil/analytics-dashboard" }
-      ]
+      "tech": [
+        "C#",
+        ".NET",
+        "Transact-SQL (T_SQL)",
+        "Microsoft SQL Server",
+        "ASP.NET",
+        "Windows Communication Foundation (WCF)",
+        "Language Integrated Query (LINQ)",
+        "Entity Framework",
+        "Service-Oriented Architecture (SOA)"
+      ],
+      "links": []
     },
     {
-      "id": "chatbot-platform",
-      "icon": "fas fa-brain",
-      "title": "AI-Powered Chatbot Platform",
-      "description": "An intelligent chatbot platform with natural language processing capabilities. Supports multiple languages and integrates with popular messaging platforms.",
+      "id": "Boss-platfrom",
+      "icon": "fas fa-cogs",
+      "title": "BOSS -- U.S. Brokerage Consolidation Platform",
+      "description": "U.S. Customs Brokerage Operations. Enterprise platform that consolidated distributed U.S. brokerage systems into a common operating environment for managing customs-entry and shipment-processing activities. The platform standardized brokerage workflows, centralized operational information, and provided teams with consistent access to customer, shipment, document, and compliance records.",
+      "isActive": 1,
       "features": [
-        "NLP engine with intent recognition and entity extraction",
-        "Multi-channel support (Web, Slack, Facebook Messenger)",
-        "Conversation flow builder with visual interface",
-        "Analytics and insights on user interactions"
+        "Consolidated management of importer, customer, shipment, and customs-entry information across U.S. brokerage operations.",
+        "Standardized workflows for receiving, reviewing, validating, and processing U.S. customs-entry data.",
+        "Support for customs filing activities, duty and tax information, and regulatory compliance requirements.",
+        "Centralized electronic document management for invoices, entry records, supporting evidence, and brokerage correspondence.",
+        "Common processing and review procedures that improved consistency across brokerage teams and operating locations.",
+        "Operational visibility into entry status, exceptions, pending actions, and historical brokerage activity."
       ],
-      "tech": ["Python", "FastAPI", "TensorFlow", "NLTK", "Vue.js", "MongoDB", "Docker"],
-      "links": [
-        { "label": "Live Demo", "icon": "fas fa-external-link-alt", "url": "https://chatbot-demo.example.com" },
-        { "label": "Source Code", "icon": "fab fa-github", "url": "https://github.com/ashrafkandil/chatbot-platform" }
-      ]
+      "tech": [
+        "C#",
+        ".NET",
+        "Windows Communication Foundation (WCF)",
+        "WPF",
+        "Service-Oriented Architecture (SOA)",
+        "Microsoft SQL Server",
+        "Entity Framework",
+        "Language Integrated Query (LINQ)",
+        "Transact-SQL (T_SQL)",
+        "Model-view-viewmodel (MVVM)"
+      ],
+      "links": []
     },
     {
-      "id": "security-monitor",
-      "icon": "fas fa-shield-alt",
-      "title": "Cybersecurity Monitoring System",
-      "description": "A comprehensive security monitoring and threat detection system for enterprise networks. Identifies and responds to security incidents in real-time.",
+      "id": "Fusion-platfrom",
+      "icon": "fas fa-bolt",
+      "title": "FUSION -- Futures Execution, Allocation & Clearing Platform",
+      "description": "Manage the end-to-end institutional futures execution-to-clearing workflow by automating futures trade processing, supporting client allocations, and feeding allocated trades into operations trade-matching systems for straight-through post-trade processing.",
+      "isActive": 1,
       "features": [
-        "Network traffic analysis and anomaly detection",
-        "Automated threat intelligence gathering",
-        "Incident response automation with playbooks",
-        "Compliance reporting for SOC 2 and ISO 27001"
+        "Real-time intake and processing of institutional futures orders across global derivatives markets.",
+        "Automated order validation, workflow routing, execution, and trade-status management.",
+        "Support for execution strategies designed to balance price, timing, market impact, and execution objectives.",
+        "Client allocation of block and aggregated trades across individual institutional accounts based on predefined allocation rules and client instructions.",
+        "Straight-through processing from order initiation through execution confirmation, allocation, and clearing handoff.",
+        "Exception handling, trade reconciliation, operational monitoring, and audit visibility for execution and post-trade activities."
       ],
-      "tech": ["Python", "Elasticsearch", "Kibana", "Logstash", "Suricata", "PostgreSQL", "Kubernetes"],
-      "links": [
-        { "label": "Live Demo", "icon": "fas fa-external-link-alt", "url": "https://security-demo.example.com" },
-        { "label": "Documentation", "icon": "fas fa-file-alt", "url": "https://example.com/docs/security-monitor" }
-      ]
+      "tech": [
+        "C#",
+        ".NET",
+        "Microsoft SQL Server",
+        "WPF",
+        "DevExpress",
+        "PRISM 4.0",
+        "FIX Protocol",
+        "Microservices architecture",
+        "Multithreaded Development"
+      ],
+      "links": []
+    },
+    {
+      "id": "Commodities-Desktop",
+      "icon": "fas fa-oil-well",
+      "title": "Commodities Desktop: Integrated Trading, Risk, and Operations Workspace.",
+      "description": "Centralized workspace supporting the front, middle, and back-office activities of an enterprise commodities business. The platform provided traders, risk managers, operations teams, and support staff with a single controlled environment to manage trades, monitor portfolio positions, analyze market data, administer reference information, and support physical commodity operations.\r\n",
+      "isActive": 1,
+      "features": [
+        "Trade Manager for searching and reviewing detailed trade records using flexible filtering, grouping, sorting, and reporting options.",
+        "Position Manager for monitoring profit and loss, risk exposure, portfolios, and sub-portfolios across desks, regions, and other business dimensions.",
+        "Near-real-time visibility into newly booked trades and updates to portfolio positions.",
+        "Drill-down analysis from high-level portfolio positions into more detailed portfolio and sub-portfolio information.",
+        "Market Explorer for analyzing market and fundamental data through historical trends, charts, and time-series comparisons.",
+        "Support for pricing and comparing commodity option and swap structures.",
+        "Market-data review and correction workflows for prices and volatility assumptions used in valuation and risk calculations.",
+        "Physical metal management covering warehouse ownership, inventory movements, storage-rent rates, and related payments.",
+        "Initiation and monitoring of overnight and intraday valuation processes to keep trading, risk, and financial information current.",
+        "Personalized searches, reports, dashboards, folders, and screen layouts that users could save, share, schedule, export, or distribute to colleagues.",
+        "Administrative management of user access, portfolio-level permissions, shared reference data, business codes, mappings, and application settings.",
+        "Consistent, permission-controlled access to trading, risk, market-data, and inventory information across the commodities organization."
+      ],
+      "tech": [
+        "C#",
+        "Asp.Net",
+        "Entity Frame Work",
+        "Sql Server",
+        "Oracle",
+        "Prism",
+        "DveExpress Components",
+        "Windows Communication Foundation (WCF)",
+        "WPF",
+        "Service-Oriented Architecture (SOA)",
+        "Model-view-viewmodel (MVVM)",
+        "Rx.Net"
+      ],
+      "links": []
+    },
+    {
+      "id": "Pdb-Scraper",
+      "icon": "fas fa-plug",
+      "title": "PDB: Commodities Market Data Integration, Validation, and Distribution Hub.",
+      "description": "Centralized platform for collecting, validating, storing, monitoring, and distributing market and risk data used across the bank’s commodities and financial markets businesses. The system automatically gathered information from exchanges, grid operators, external data providers, and internal systems, creating a reliable source of data for trading, risk, finance, credit, and index teams.\r\n",
+      "isActive": 1,
+      "features": [
+        "Automated collection of prices, market information, risk figures, and settlement data for electricity, natural gas, metals, agricultural products, currencies, interest rates, and market indices.",
+        "Centralized repository providing a consistent and trusted source of market data for traders, risk managers, finance teams, credit teams, and index users.",
+        "Automated validation of data completeness, timeliness, expected delivery, and unusual market movements.",
+        "Scheduled, unattended data collection operating around the clock with support for market holidays and missed-collection recovery.",
+        "Early-warning notifications for late or missing data, unusual values, power outages, risk-report issues, and settlement exceptions.",
+        "Operations dashboard showing collection status, completed processes, delays, failures, and items requiring attention.",
+        "Operational controls allowing support teams to start, stop, restart, and re-run individual data-collection scrapers and processes.",
+        "Preparation and secure distribution of daily index files, reports, and market-data packages to external clients and business partners.",
+        "Complete audit history of data collections, processing results, changes, exceptions, and operational actions.",
+        "Controlled movement of data-processing changes through testing and production environments, with rollback procedures to protect data integrity."
+      ],
+      "tech": [
+        "C#",
+        "Asp.Net",
+        "Sql Server",
+        "Entity Framework",
+        "Windows Communication Foundation (WCF)",
+        "VB.Net",
+        "Service-Oriented Architecture (SOA)",
+        "Multithreaded Development"
+      ],
+      "links": []
+    },
+    {
+      "id": "Edata-Feed",
+      "icon": "fas fa-stream",
+      "title": "eDataFeed: North American Electricity Market Data Pipeline for Power Trading, Market Data, and Risk.",
+      "description": "Automated market-data platform supplying power-trading, analytics, pricing, risk, and settlement teams with timely electricity-market information across the United States and Canada. The system monitored official publications from major grid and market operators, collected real-time and forecast information, standardized the data, and delivered it to users and central market-data repositories.\r\n",
+      "isActive": 1,
+      "features": [
+        "Continuous monitoring of major North American electricity markets, including the Mid-Atlantic, Midwest, New York, New England, California, Texas, Ontario, and New Brunswick regions.",
+        "Collection of current and forward electricity prices, demand and load forecasts, generation data, transmission congestion, grid conditions, alerts, and market outlooks.",
+        "Coverage of generation sources such as natural gas, nuclear, wind, hydroelectric, and other power-production categories.",
+        "Collection of supporting reference data, including metals closing prices and independent forward-price forecasts.",
+        "Rapid detection and processing of newly published market information so traders and analysts receive updates shortly after release.",
+        "Automatic validation to identify duplicate, outdated, incomplete, or previously processed information.",
+        "Standardized presentation of data across different markets and source organizations for consistent analysis and comparison.",
+        "Immediate price and market alerts for trading teams, together with organized daily records for analysts and other business users.",
+        "Integration of validated data into the company’s central price-history repository for pricing, risk analysis, settlement, and historical review.",
+        "Automated retry and recovery processes for slow, unavailable, or interrupted data sources.",
+        "Around-the-clock monitoring with complete processing logs, source tracking, and operational history to support issue investigation and auditability.",
+        "Reduced manual collection effort and lower risk of missed, delayed, or inconsistent market information across power-trading operations."
+      ],
+      "tech": [
+        "C#",
+        "Asp.Net",
+        "Sql Server",
+        "Entity Framework",
+        "Windows Communication Foundation (WCF)",
+        "VB.Net",
+        "Service-Oriented Architecture (SOA)",
+        "Multithreaded Development",
+        "Rx.Net"
+      ],
+      "links": []
+    },
+    {
+      "id": "Market-Data",
+      "icon": "fas fa-gauge-high",
+      "title": "Market Data Steward: Commodity Market Data Governance, Quality, and Approval Platform.",
+      "description": "Centralized application for validating, reviewing, and approving price and volatility curves used across the commodities business. The platform provided market data teams with a single view of daily submissions across oil and gas, power, metals, agriculture, carbon, and commodity indices. It helped users identify abnormal, unchanged, missing, or zero values and maintain a consistent, traceable approval process for flagged market data.\r\n",
+      "isActive": 1,
+      "features": [
+        "Daily health overview showing submitted curves, clean data, reviewed and accepted items, and outstanding issues.",
+        "Automated detection of unusual price and volatility data, including abnormal movements, unchanged curves, missing values, and zero-value records.",
+        "Centralized submission inventory searchable and filterable by commodity group, issue type, submitter, date, and review status.",
+        "Detailed curve analysis displaying historical prices, validation results, failed checks, and expected value ranges.",
+        "User-specific views allowing team members to monitor their own submissions and assigned data-quality issues.",
+        "Search functionality for quickly locating individual curves by name or related market-data attributes.",
+        "Direct approval workflow for flagged curves, including approval status, reviewer identity, approval timestamp, and audit history.",
+        "Shared tracking of outstanding data-quality issues, reducing reliance on separate files, email communication, and manual follow-up."
+      ],
+      "tech": [
+        "Angular",
+        "C#",
+        "Node.Js",
+        "Asp.Net",
+        "DevExtreme - JavaScript UI Components",
+        ".NET",
+        "JavaScript",
+        "Sql Server",
+        "TypeScript",
+        "Oracle"
+      ],
+      "links": []
+    },
+    {
+      "id": "Commodities-Desktop-Web",
+      "icon": "fas fa-oil-well",
+      "title": "Commodities Desktop Web: Integrated Trading, Risk, and Operations Workspace.",
+      "description": "Centralized workspace supporting the front, middle, and back-office activities of an enterprise commodities business. The platform provided traders, risk managers, operations teams, and support staff with a single controlled environment to manage trades, monitor portfolio positions, analyze market data, administer reference information, and support physical commodity operations.\r\n",
+      "isActive": 1,
+      "features": [
+        "Trade Manager for searching and reviewing detailed trade records using flexible filtering, grouping, sorting, and reporting options.",
+        "Position Manager for monitoring profit and loss, risk exposure, portfolios, and sub-portfolios across desks, regions, and other business dimensions.",
+        "Near-real-time visibility into newly booked trades and updates to portfolio positions.",
+        "Drill-down analysis from high-level portfolio positions into more detailed portfolio and sub-portfolio information.",
+        "Market Explorer for analyzing market and fundamental data through historical trends, charts, and time-series comparisons.",
+        "Support for pricing and comparing commodity option and swap structures.",
+        "Market-data review and correction workflows for prices and volatility assumptions used in valuation and risk calculations.",
+        "Physical metal management covering warehouse ownership, inventory movements, storage-rent rates, and related payments.",
+        "Initiation and monitoring of overnight and intraday valuation processes to keep trading, risk, and financial information current.",
+        "Personalized searches, reports, dashboards, folders, and screen layouts that users could save, share, schedule, export, or distribute to colleagues.",
+        "Administrative management of user access, portfolio-level permissions, shared reference data, business codes, mappings, and application settings.",
+        "Consistent, permission-controlled access to trading, risk, market-data, and inventory information across the commodities organization."
+      ],
+      "tech": [
+        "React Js",
+        "Node.Js",
+        "Vite",
+        "JavaScript",
+        "TypeScript",
+        "Oracle",
+        "C#",
+        "Asp.Net",
+        ".NET",
+        "Sql Server",
+        "SQLite"
+      ],
+      "links": []
+    },
+    {
+      "id": "Commodities-Dashboard",
+      "icon": "fas fa-oil-well",
+      "title": "QTS Commodities Dashboard: Operations and Support Management Platform",
+      "description": "Secure web-based platform providing a centralized environment for support and operations teams to manage commodity-market reference data, data-collection processes, system configurations, inventory workflows, and operational controls. The dashboard replaced spreadsheets and ad-hoc requests with controlled, role-based workflows that improved data accuracy, reduced manual effort, and provided complete traceability of operational changes.",
+      "isActive": 1,
+      "features": [
+        "Centralized, secure web portal for support and operations teams.",
+        "Automatic authentication through the bank’s standard login system, with access determined by user role and entitlement.",
+        "Role-based access for Support, QTS, Front Office, Operations, and Audit teams.",
+        "Dynamically managed menus and feature access, allowing administrators to enable or restrict functionality without requiring a software release.",
+        "Configuration and maintenance of markets, data sources, data-collection jobs, alert notifications, and system settings.",
+        "Guided workflow for setting up new client-related configurations from start to finish, ensuring that all required changes are applied together.",
+        "Bulk-entry capabilities for efficiently maintaining multiple records in a single operation.",
+        "Controlled workflows for setting up and updating physical-metal holdings and warrants.",
+        "Drop-down selections, duplicate detection, validation checks, and environment confirmation to reduce input errors.",
+        "Automated retry and recovery processes for failed or interrupted operational updates.",
+        "Clear confirmation screens showing users exactly what will be submitted before changes are applied.",
+        "Mandatory incident references for operational changes, improving accountability and support-team coordination.",
+        "Complete audit history recording the user, timestamp, incident reference, and details of every submitted change.",
+        "Dedicated Audit area allowing managers and auditors to search activity by date, user, or incident."
+      ],
+      "tech": [
+        "React Js",
+        "Node.Js",
+        "Vite",
+        "JavaScript",
+        "TypeScript",
+        "Oracle",
+        "C#",
+        "Asp.Net",
+        ".NET",
+        "Sql Server",
+        "SQLite"
+      ],
+      "links": []
+    },
+    {
+      "id": "brains",
+      "icon": "fas fa-glasses",
+      "title": "BRAINS — Integrated Client-Server Business System",
+      "description": "Business application used for selling, purchasing, manufacturing, quality control and accounting for contact and eyeglass lenses.",
+      "isActive": 0,
+      "features": [],
+      "tech": [],
+      "links": []
     }
   ],
   "experienceProjects": [
     {
       "experience": "rbc-life-insurance",
       "projects": [
-        "Bedrock",
-        "ecommerce-platform",
-        "analytics-dashboard",
-        "chatbot-platform",
-        "security-monitor"
+        "Bedrock"
+      ]
+    },
+    {
+      "experience": "questrade",
+      "projects": [
+        "crm-platfrom"
+      ]
+    },
+    {
+      "experience": "livingston-international",
+      "projects": [
+        "Locus-platfrom",
+        "Boss-platfrom"
+      ]
+    },
+    {
+      "experience": "citi-lead",
+      "projects": [
+        "Fusion-platfrom"
       ]
     },
     {
       "experience": "sungard",
       "projects": [
         "eim-fasat"
+      ]
+    },
+    {
+      "experience": "rbc-capital-markets_1",
+      "projects": [
+        "Market-Data",
+        "Commodities-Desktop",
+        "Pdb-Scraper",
+        "Edata-Feed",
+        "Commodities-Desktop-Web",
+        "Commodities-Dashboard"
+      ]
+    },
+    {
+      "experience": "rbc-capital-markets_2",
+      "projects": [
+        "Market-Data",
+        "Commodities-Desktop",
+        "Pdb-Scraper",
+        "Edata-Feed",
+        "Commodities-Desktop-Web",
+        "Commodities-Dashboard"
+      ]
+    },
+    {
+      "experience": "rbc-life-insurance-2",
+      "projects": [
+        "Bedrock"
       ]
     }
   ],
@@ -348,10 +864,26 @@
         "Gallery with category filtering, pagination, lightbox and video playback, plus reviews, pricing and quote pages",
         "Next.js App Router UI styled with Tailwind CSS 4 and shadcn/ui, with ESLint and Prettier tooling"
       ],
-      "tech": ["Next.js", "React 19", "TypeScript", "Tailwind CSS 4", "shadcn/ui", "SQLite", "Google Gemini"],
+      "tech": [
+        "Next.js",
+        "React 19",
+        "TypeScript",
+        "Tailwind CSS 4",
+        "shadcn/ui",
+        "SQLite",
+        "Google Gemini"
+      ],
       "links": [
-        { "label": "GitHub", "icon": "fab fa-github", "url": "https://github.com/ashrafkandil/CrazyCakesAI" },
-        { "label": "Live Demo", "icon": "fas fa-external-link-alt", "url": "https://crazycakesai.example.com" }
+        {
+          "label": "GitHub",
+          "icon": "fab fa-github",
+          "url": "https://github.com/ashrafkandil/CrazyCakesAI"
+        },
+        {
+          "label": "Live Demo",
+          "icon": "fas fa-external-link-alt",
+          "url": "https://crazycakesai.example.com"
+        }
       ]
     },
     {
@@ -365,11 +897,31 @@
         "Hero carousel with autoplay, category gallery with full-screen image/video players, reviews with ratings, pricing table and validated contact form",
         "Shared design tokens, Google fonts and watermarked brand assets matching the website pixel for pixel"
       ],
-      "tech": ["React Native", "Expo", "TypeScript", "expo-sqlite", "expo-image", "expo-video", "Google Fonts"],
+      "tech": [
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "expo-sqlite",
+        "expo-image",
+        "expo-video",
+        "Google Fonts"
+      ],
       "links": [
-        { "label": "GitHub", "icon": "fab fa-github", "url": "https://github.com/ashrafkandil/CrazyCakesMobile" },
-        { "label": "Play Store", "icon": "fab fa-google-play", "url": "https://play.google.com/store/apps/details?id=com.example.crazycakes" },
-        { "label": "App Store", "icon": "fab fa-app-store", "url": "https://apps.apple.com/app/id0000000000" }
+        {
+          "label": "GitHub",
+          "icon": "fab fa-github",
+          "url": "https://github.com/ashrafkandil/CrazyCakesMobile"
+        },
+        {
+          "label": "Play Store",
+          "icon": "fab fa-google-play",
+          "url": "https://play.google.com/store/apps/details?id=com.example.crazycakes"
+        },
+        {
+          "label": "App Store",
+          "icon": "fab fa-app-store",
+          "url": "https://apps.apple.com/app/id0000000000"
+        }
       ]
     },
     {
@@ -383,10 +935,26 @@
         "Express API over a normalized SQLite schema for profile, experience and projects, reseedable with one command",
         "Vitest and Testing Library unit tests covering the avatar knowledge base, navigation targets and UI components"
       ],
-      "tech": ["React 19", "TypeScript", "Express", "Node.js", "SQLite", "Google Gemini", "LibreTranslate"],
+      "tech": [
+        "React 19",
+        "TypeScript",
+        "Express",
+        "Node.js",
+        "SQLite",
+        "Google Gemini",
+        "LibreTranslate"
+      ],
       "links": [
-        { "label": "GitHub", "icon": "fab fa-github", "url": "https://github.com/ashrafkandil/PortfolioAI" },
-        { "label": "Live Demo", "icon": "fas fa-external-link-alt", "url": "https://portfolioai.example.com" }
+        {
+          "label": "GitHub",
+          "icon": "fab fa-github",
+          "url": "https://github.com/ashrafkandil/PortfolioAI"
+        },
+        {
+          "label": "Live Demo",
+          "icon": "fas fa-external-link-alt",
+          "url": "https://portfolioai.example.com"
+        }
       ]
     }
   ]

@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "profile": {
+    "professionalTitle": "Lead Software Engineer | AI Engineer",
+    "professionalSummary": "Lead Software Engineer and AI Engineer with 30+ years of experience architecting, modernizing and delivering mission-critical enterprise systems across capital markets, financial services, insurance and trade compliance. Combines hands-on engineering and technical leadership with deep expertise in C#, .NET, full-stack development, data integration and service-oriented architectures. Drives legacy transformation and AI-assisted software delivery while building AI-powered personal projects using modern web technologies and generative AI. Experienced in leading development teams, mentoring engineers and partnering with business stakeholders to deliver scalable, secure and maintainable solutions.",
+    "websiteUrl": "https://ashrafkandil.online/",
+    "byType": {
+      "ats": {
+        "location": "Toronto, ON, Canada"
+      },
+      "direct": {
+        "location": "Toronto, ON, Canada"
+      },
+      "full": {
+        "professionalSummary": "Lead Software Engineer and AI Engineer with 30+ years of experience designing, architecting and delivering mission-critical enterprise platforms across capital markets, financial services, insurance and customs brokerage. Combines architectural rigor with hands-on development, technical leadership and mentoring, transforming complex legacy estates into scalable, maintainable applications. Experienced in trading and risk platforms, market-data integration and modernization using C#, .NET, React, Angular, Node.js and Python. Applies agentic AI development workflows to enterprise engineering and builds AI-powered products using generative AI and modern full-stack technologies.",
+        "location": "Toronto, Ontario, Canada"
+      }
+    }
+  },
+  "education": [
+    {
+      "key": "bachelor-computer-science",
+      "school": "Faculty of Electronic Engineering, Menoufia University",
+      "credential": "Bachelor of Computer Science and Engineering",
+      "fieldOfStudy": "",
+      "period": "",
+      "location": "Egypt",
+      "notes": "",
+      "sort": 10
+    },
+    {
+      "key": "cairo-postgraduate",
+      "school": "Cairo University, Faculty of Engineering",
+      "credential": "Postgraduate coursework",
+      "fieldOfStudy": "",
+      "period": "",
+      "location": "Egypt",
+      "notes": "artificial intelligence, database design, parallel processing, computer networks and compiler design.",
+      "sort": 20,
+      "byType": {
+        "full": {
+          "school": "Faculty of Engineering, Cairo University",
+          "notes": "Artificial intelligence, database design, parallel processing, computer networks, compiler design, computer graphics and digital computers."
+        }
+      }
+    }
+  ],
+  "certifications": [
+    {
+      "key": "loma-level-1",
+      "name": "LOMA Level 1: Fundamentals of Life and Health Insurance",
+      "sort": 10,
+      "visible": ["ats", "direct", "full"]
+    },
+    {
+      "key": "agile-project-management-scrum",
+      "name": "Agile Project Management with Scrum",
+      "sort": 20,
+      "visible": ["ats", "direct", "full"]
+    },
+    {
+      "key": "project-management-fundamentals",
+      "name": "Fundamentals of Project Management",
+      "sort": 30,
+      "visible": ["ats", "direct", "full"]
+    },
+    {
+      "key": "application-mining-cast",
+      "name": "application mining (CAST)",
+      "sort": 40,
+      "visible": ["full"]
+    },
+    {
+      "key": "xml-schema-design",
+      "name": "XML schema design",
+      "sort": 50,
+      "visible": ["full"]
+    },
+    {
+      "key": "sdlc-technical-analysts",
+      "name": "SDLC for technical analysts",
+      "sort": 60,
+      "visible": ["full"]
+    },
+    {
+      "key": "aml-awareness",
+      "name": "AML awareness training",
+      "sort": 70,
+      "visible": ["full"]
+    },
+    {
+      "key": "clhia-data-model",
+      "name": "Canadian Life Insurance Standards Association data-model training",
+      "sort": 80,
+      "visible": ["full"]
+    },
+    {
+      "key": "compuware-file-aid-cs",
+      "name": "Compuware File-AID/CS",
+      "sort": 90,
+      "visible": ["full"]
+    },
+    {
+      "key": "communication-skills-it",
+      "name": "communication skills for IT professionals",
+      "sort": 100,
+      "visible": ["full"]
+    },
+    {
+      "key": "advanced-mks",
+      "name": "advanced MKS",
+      "sort": 110,
+      "visible": ["full"]
+    }
+  ],
+  "affiliations": [
+    { "key": "toronto-dotnet-user-group", "name": "Toronto .NET User Group", "sort": 10 },
+    { "key": "toronto-delphi-user-group", "name": "Toronto Delphi User Group", "sort": 20 },
+    { "key": "linkedin-csharp-groups", "name": "LinkedIn C# groups", "sort": 30 },
+    { "key": "egyptian-engineering-syndicate", "name": "Egyptian Engineering Syndicate", "sort": 40 }
+  ],
+  "customItems": [
+    {
+      "key": "additional-engineering-experience",
+      "sectionKey": "development",
+      "text": "Delphi, Delphi .NET, FoxPro, C++, VB6, COM+, WinForms, jQuery, XML/JSON, SSRS, SQL Server administration, DevExpress, Telerik, Xceed, Infragistics, Visual Studio, TFS, Subversion, Jira, IIS, Git and Docker.",
+      "style": "paragraph",
+      "sort": 10
+    }
+  ]
+}

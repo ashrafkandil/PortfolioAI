@@ -5,7 +5,7 @@ import AvatarWidget from './AvatarWidget';
 import { requestNarration } from './avatarBus';
 import { applyPronunciation, pickVoice, type Pronunciation } from './speech';
 
-const profile = { name: 'Ashraf Kandil', image: 'images/Me_1.png' };
+const profile = { name: 'Ashraf Kandil', image: 'images/Me_1.png', avatarImage: '/images/Me_2.png' };
 
 class FakeUtterance {
   text: string;

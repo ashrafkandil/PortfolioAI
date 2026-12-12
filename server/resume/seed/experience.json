@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "experiences": [
+    {
+      "key": "rbc-capital-markets_1",
+      "existing": true,
+      "title": "Lead Software Engineer | AI Engineer",
+      "company": "RBC Capital Markets",
+      "location": "Toronto, Canada",
+      "start": "2025-01",
+      "end": null,
+      "current": true,
+      "contractNote": "",
+      "websiteActive": true,
+      "resumeOrder": { "ats": 10, "direct": 10, "full": 10 },
+      "overrides": {
+        "full": {
+          "techLine": "Claude Code, GitHub Copilot, Windsurf, Devin, C#, .NET 10, React, Node.js, TypeScript, Python, ASP.NET Core, WPF, SQL Server, Oracle, Docker, NuGet."
+        }
+      },
+      "bullets": {
+        "ats": [
+          "Lead AI-assisted engineering and modernization across mission-critical commodities platforms, leveraging Claude Code, GitHub Copilot, Windsurf and Devin for codebase analysis, architectural redesign, refactoring and migration with human oversight.",
+          "Spearhead modernization of Commodities Desktop, PDB and eDataFeed, migrating legacy VB.NET components to C# and upgrading applications to .NET 10 to strengthen maintainability, scalability and performance.",
+          "Architect and develop Commodities Desktop Web using React, TypeScript, Node.js, ASP.NET Core and C#; integrate trade management, portfolio positions, P&L, risk exposure, market analytics and physical commodity operations.",
+          "Design and develop QTS Commodities Dashboard, replacing spreadsheet-driven workflows with secure, role-based operations, automated validation, recovery controls and comprehensive audit trails.",
+          "Consolidate shared business logic, integration services and utilities into reusable, versioned NuGet packages; apply modular architecture, asynchronous programming and parallel processing to improve high-volume financial-data workflows.",
+          "Collaborate with traders, quantitative analysts, risk managers, operations and global engineering teams to translate financial requirements into scalable full-stack solutions and champion AI-assisted engineering practices."
+        ],
+        "full": [
+          "Lead AI-assisted software engineering and enterprise modernization initiatives across mission-critical commodities platforms using Claude Code, GitHub Copilot, Windsurf and Devin.",
+          "Apply agentic engineering workflows for codebase analysis, legacy-code understanding, code generation, automated refactoring and architectural redesign while maintaining human oversight and technical quality.",
+          "Spearhead modernization of Commodities Desktop, PDB and eDataFeed, migrating legacy VB.NET components to C#, upgrading applications to .NET 10 and improving maintainability, scalability and performance.",
+          "Architect and develop Commodities Desktop Web using React, TypeScript, Node.js, ASP.NET Core and C#, integrating trading, portfolio positions, P&L, risk and physical commodity operations.",
+          "Design and develop QTS Commodities Dashboard, replacing spreadsheet-driven processes with secure role-based workflows, automated validation, operational controls, recovery mechanisms and audit trails.",
+          "Redesign shared infrastructure into reusable, versioned NuGet packages, consolidating common business logic, services, utilities and integration components.",
+          "Optimize high-volume financial and market-data processing with asynchronous programming, multithreading, parallel processing, modern .NET patterns and fault-tolerant data pipelines.",
+          "Collaborate with traders, quantitative analysts, risk, operations and global engineering teams; champion AI-assisted delivery practices and architectural modernization."
+        ]
+      }
+    },
+    {
+      "key": "rbc-capital-markets_2",
+      "existing": true,
+      "title": "Lead software Developer",
+      "company": "RBC Capital Markets",
+      "location": "Toronto, Canada",
+      "start": "2014-07",
+      "end": "2024-12",
+      "current": false,
+      "contractNote": "",
+      "websiteActive": true,
+      "resumeOrder": { "ats": 20, "direct": 20, "full": 20 },
+      "overrides": {
+        "ats": { "title": "Lead Software Developer" },
+        "direct": { "title": "Lead Software Developer" },
+        "full": {
+          "title": "Lead Software Developer",
+          "techLine": "C#, VB.NET, .NET, WPF, WCF, ASP.NET, Python, SQL Server, Oracle, Entity Framework, PRISM, MVVM, Rx.NET, DevExpress, Angular, JavaScript, TypeScript, Java, VBA."
+        }
+      },
+      "bullets": {
+        "ats": [
+          "Designed and evolved enterprise commodities platforms supporting trading, pricing, market data, portfolio and risk monitoring, and front-, middle- and back-office operations.",
+          "Developed Commodities Desktop, an integrated workspace with trade and portfolio management, near-real-time positions, market analytics, valuation workflows and permission-controlled physical commodity operations.",
+          "Engineered PDB and eDataFeed market-data solutions for automated acquisition, validation, transformation and distribution, including North American electricity-market data; implemented retry, recovery, operational monitoring and data-quality controls.",
+          "Developed Market Data Steward to review, validate and approve price and volatility curves, enabling centralized issue tracking, auditability and market-data governance.",
+          "Led architectural refactoring and VB.NET-to-C# migration; improved responsiveness and processing efficiency through multithreading, asynchronous programming and parallel processing.",
+          "Built reusable applications and services using C#, .NET, WPF, ASP.NET, Python, WCF, SOA, MVVM, PRISM, Rx.NET, Entity Framework, SQL Server and Oracle."
+        ],
+        "full": [
+          "Played a key role in the design, development and evolution of enterprise applications supporting commodities trading, market data, pricing, risk management and front-, middle- and back-office operations.",
+          "Designed and developed Commodities Desktop, PDB, eDataFeed and Market Data Steward, delivering trade management, portfolio and risk monitoring, market-data integration, validation, reporting and automated distribution.",
+          "Led and contributed hands-on to architectural refactoring, system redesign and modernization initiatives, migrating legacy VB.NET components to C# and upgrading applications to newer .NET frameworks.",
+          "Redesigned critical components through multithreading, asynchronous programming and parallel processing to improve responsiveness, processing efficiency and handling of large volumes of financial and market data.",
+          "Architected reusable services and integrated internal and external financial systems and data providers using C#, WPF, WCF, ASP.NET, Python, SOA, MVVM, PRISM, Rx.NET and Entity Framework.",
+          "Engineered automated market-data collection, transformation, validation and distribution, incorporating fault tolerance, retry and recovery, monitoring, auditability and data-quality controls.",
+          "Partnered with traders, quantitative analysts, risk teams, business analysts, QA and globally distributed development teams to turn complex financial requirements into reliable enterprise software solutions."
+        ]
+      }
+    },
+    {
+      "key": "citi-lead",
+      "existing": true,
+      "title": "Lead Software Developer",
+      "company": "Citi",
+      "location": "Mississauga, Canada",
+      "start": "2013-08",
+      "end": "2014-07",
+      "current": false,
+      "contractNote": "",
+      "websiteActive": true,
+      "resumeOrder": { "ats": 30, "direct": 30, "full": 30 },
+      "overrides": {
+        "ats": { "title": "Lead / Senior .NET Developer – AVP", "periodText": "Aug 2013 – Jul 2014" },
+        "direct": { "title": "Lead / Senior .NET Developer – AVP", "periodText": "Aug 2013 – Jul 2014" },
+        "full": {
+          "title": "Lead .NET Developer – AVP",
+          "periodText": "Jan 2014 – Jul 2014",
+          "techLine": "C#, .NET 4.0/4.5, WPF, SQL Server, PRISM 4, MVVM, LINQ, TPL, DevExpress, Xceed, FIX protocol."
+        }
+      },
+      "bullets": {
+        "ats": [
+          "Provided hands-on technical leadership for FUSION, an enterprise .NET platform automating real-time futures execution, trade processing, client allocations and clearing handoff (FIX protocol) in an Agile/Scrum environment.",
+          "Delivered operational dashboards, management summaries and trade reporting using C#, WPF, SQL Server and DevExpress; architected an asynchronous, multithreaded export module for Excel, CSV and XML.",
+          "Refactored the UI architecture to PRISM 4 and MVVM; established development standards, conducted code reviews, mentored developers and collaborated with business and IT teams."
+        ],
+        "full": [
+          "Provided hands-on technical leadership in an Agile/Scrum environment for FUSION, an enterprise .NET application automating real-time institutional futures execution, trade flows, client allocations and clearing handoff.",
+          "Directed and delegated development assignments, set engineering standards and worked with business units, management and other IT groups on technical requirements, design and solutions.",
+          "Designed and implemented operational dashboards, management summaries and trade reporting functionality using C#, .NET, WPF, SQL Server and DevExpress.",
+          "Architected an asynchronous, multithreaded export module supporting Excel, CSV and XML for order and trade data.",
+          "Modernized the FUSION GUI through architecture refactoring, performance tuning, migration to PRISM 4 and .NET 4.5, and implementation of MVVM patterns.",
+          "Conducted code reviews, mentored developers, delivered reusable controls and helped resolve complex system issues."
+        ]
+      }
+    },
+    {
+      "key": "citi-senior",
+      "existing": false,
+      "title": "Senior .NET Developer – AVP",
+      "company": "Citi",
+      "location": "Mississauga, Canada",
+      "start": "2013-08",
+      "end": "2013-12",
+      "current": false,
+      "contractNote": "",
+      "websiteActive": false,
+      "websitePeriod": "Aug 2013 – Dec 2013",
+      "sort": 35,
+      "resumeOrder": { "ats": 35, "direct": 35, "full": 35 },
+      "resumeVisible": ["full"],
+      "overrides": {},
+      "bullets": {
+        "full": [
+          {
+            "text": "Contributed hands-on to the development and enhancement of FUSION, including application modules, GUI architecture, trade workflows and operational reporting; progressed into the lead developer role.",
+            "style": "paragraph"
+          }
+        ]
+      }
+    },
+    {
+      "key": "livingston-international",
+      "existing": true,
+      "title": "Lead Software Developer",
+      "company": "Livingston International",
+      "location": "Toronto, Canada",
+      "start": "2011-10",
+      "end": "2013-07",
+      "current": false,
+      "contractNote": "",
+      "websiteActive": true,
+      "resumeOrder": { "ats": 40, "direct": 40, "full": 40 },
+      "overrides": {
+        "full": {
+          "techLine": "C#, .NET, WPF, WCF, Entity Framework, SQL Server 2008/2012, T-SQL, LINQ, Telerik, DevExpress, SOA, MVP, MVVM."
+        }
+      },
+      "bullets": {
+        "ats": [
+          "Led hands-on development of BOSS and LOCUS.NET, enterprise U.S. and Canadian customs brokerage platforms supporting shipment processing, customs-entry validation, trade compliance and operational workflows.",
+          "Designed modular components using C#, WPF, WCF, Entity Framework, SQL Server, MVP and MVVM; translated requirements into technical designs, mentored developers and supported technical hiring and production stability."
+        ],
+        "full": [
+          "Played a senior development and technical leadership role in BOSS and LOCUS.NET, enterprise platforms for U.S. and Canadian customs brokerage, import shipment processing and trade compliance.",
+          "Designed and developed modular application features and services using C#, .NET, WPF, WCF, Entity Framework, SQL Server, Telerik and DevExpress, applying MVP and MVVM patterns and best practices.",
+          "Collaborated with business units, technical leads and cross-functional IT teams to translate requirements into technical designs, recommend solutions and coordinate assignments.",
+          "Investigated complex system issues, contributed to production maintenance, trained and mentored developers, and participated in technical interviews and hiring recommendations."
+        ]
+      }
+    },
+    {
+      "key": "questrade",
+      "existing": true,
+      "title": "Senior Software Developer",
+      "company": "Questrade Inc.",
+      "location": "Toronto, Canada",
+      "start": "2011-05",
+      "end": "2011-09",
+      "current": false,
+      "contractNote": "",
+      "websiteActive": true,
+      "resumeOrder": { "ats": 50, "direct": 50, "full": 50 },
+      "overrides": {
+        "full": {
+          "techLine": "C#, .NET, ASP.NET, WCF, JavaScript, jQuery, AJAX, HTML, XML, LINQ, TPL, Telerik, SQL Server, Sybase."
+        }
+      },
+      "bullets": {
+        "ats": [
+          "Developed client-facing and internal CRM applications for trading accounts, customer profiles and service requests using C#, ASP.NET, WCF, JavaScript, jQuery, SQL Server and Sybase; improved performance, scalability and security."
+        ],
+        "full": [
+          "Developed client-facing and internal CRM web applications supporting trading account administration, customer profile management and client service requests.",
+          "Designed and implemented application functionality and services using C#, .NET 3.5/4.0, ASP.NET, WCF, JavaScript, jQuery, Telerik, LINQ and SQL Server/Sybase, applying MVC and MVP patterns.",
+          "Improved application performance, scalability and security through code optimization, troubleshooting and configuration enhancements.",
+          "Maintained business-critical web applications and services, resolving technical issues and optimizing database components to support reliable operation."
+        ]
+      }
+    },
+    {
+      "key": "sungard",
+      "existing": true,
+      "title": "Senior Software Developer",
+      "company": "SunGard",
+      "location": "Mississauga, Canada",
+      "start": "2007-03",
+      "end": "2011-04",
+      "current": false,
+      "contractNote": "",
+      "websiteActive": true,
+      "resumeOrder": { "ats": 60, "direct": 60, "full": 60 },
+      "overrides": {
+        "ats": { "title": "Senior Software Developer / Lead Developer" },
+        "direct": { "title": "Senior Software Developer / Lead Developer" },
+        "full": {
+          "title": "Senior Software Developer / Lead Developer",
+          "techLine": "C#, VB.NET, .NET 1.1/2.0/3.5, ASP.NET, WinForms, WCF, VB6, COM+, SQL Server, T-SQL, SSIS, XML, Infragistics, JavaScript."
+        }
+      },
+      "bullets": {
+        "ats": [
+          "Led and delivered client implementations and conversions for EIM/FASAT, an enterprise insurance distribution, incentive and commission management platform.",
+          "Designed and optimized multi-tier and web components using C#, VB.NET, ASP.NET, WCF, COM+, SQL Server, T-SQL and SSIS; improved performance and security, delivered technical designs and tests, and supported production deployments."
+        ],
+        "full": [
+          "Performed senior technical and lead development roles for iWorks EIM/FASAT, an enterprise insurance distribution and incentive-management platform covering commissions and compensation across multiple product lines.",
+          "Led client conversion and enhancement projects through requirements gathering, solution design, technical specifications, development, unit testing and implementation.",
+          "Designed and implemented application features, integrations and conversion functionality using .NET, C#, VB.NET, WCF, VB6, COM+, ASP.NET, T-SQL, SQL Server and SSIS.",
+          "Optimized performance and strengthened security of multi-tier and web-based application components for client implementations.",
+          "Produced technical design and unit-testing documentation, supported deployments and production operations, troubleshot complex problems and provided guidance to team members."
+        ]
+      }
+    },
+    {
+      "key": "rbc-life-insurance",
+      "existing": true,
+      "title": "Senior Software Developer",
+      "company": "RBC Life Insurance",
+      "location": "Mississauga, Canada",
+      "start": "2001-05",
+      "end": "2007-03",
+      "current": false,
+      "contractNote": "Mar 2007 – Jun 2007",
+      "websiteActive": true,
+      "resumeOrder": { "ats": 70, "direct": 70, "full": 70 },
+      "overrides": {
+        "ats": { "periodText": "May 2001 – Mar 2007; contract: Mar 2007 – Jun 2007" },
+        "direct": { "periodText": "May 2001 – Mar 2007; contract: Mar 2007 – Jun 2007" },
+        "full": {
+          "periodText": "May 2001 – Mar 2007; contract: Mar – Jun 2007",
+          "techLine": "C#, .NET 1.1/2.0, Delphi, WinForms, COM+, SQL Server 2000/2005, XML, T-SQL."
+        }
+      },
+      "bullets": {
+        "ats": [
+          "Led enhancements to BEDROCK, an enterprise life insurance administration platform, including new insurance-product functionality, database redesign, technical specifications, implementation and testing.",
+          "Designed and implemented a credit-card transaction-processing utility to automate extraction, upload and download of payment data using C#, .NET, XML, T-SQL and SQL Server.",
+          "Delivered solutions using C#, .NET, Delphi, COM+ and SQL Server; conducted code reviews, mentored developers and provided on-call production support and performance tuning."
+        ],
+        "full": [
+          "Performed technical systems analysis and senior development roles on BEDROCK, an enterprise life insurance administration platform.",
+          "Led a strategic project to introduce new insurance-product functionality, covering technical specifications, solution design, development, unit testing and creation or redesign of relational database structures.",
+          "Led the implementation of a credit-card transaction-processing utility that automated extracting, uploading for processing and downloading processed transactions using C#, .NET, XML, T-SQL and SQL Server.",
+          "Delivered application enhancements and integrations using .NET, Delphi, C#, WinForms, COM+ and SQL Server; produced technical specifications, database designs and unit-testing documentation in accordance with SDLC, CMM and IT standards.",
+          "Conducted code reviews, mentored developers, investigated complex issues and participated in 24/7 production support rotation and system-performance tuning."
+        ]
+      }
+    },
+    {
+      "key": "rbc-life-insurance-2",
+      "existing": true,
+      "title": "Senior Software Developer",
+      "company": "RBC Life Insurance",
+      "location": "Mississauga, Canada",
+      "start": "2007-03",
+      "end": "2007-06",
+      "current": false,
+      "contractNote": "",
+      "websiteActive": true,
+      "resumeVisible": [],
+      "resumeOrder": {},
+      "overrides": {},
+      "bullets": {}
+    },
+    {
+      "key": "optik-kr",
+      "existing": true,
+      "title": "Senior Software Developer",
+      "company": "Optik K&R Inc.",
+      "location": "Markham, Canada",
+      "start": "2000-03",
+      "end": "2001-01",
+      "current": false,
+      "contractNote": "",
+      "websiteActive": true,
+      "resumeOrder": { "ats": 80, "direct": 80, "full": 80 },
+      "overrides": {
+        "full": { "techLine": "Delphi 5, SQL, T-SQL, SQL Server 6.5/7, Windows NT." }
+      },
+      "bullets": {
+        "ats": [
+          "Redesigned BRAINS, an integrated client-server system for sales, purchasing, manufacturing, quality control and accounting; developed Delphi 5 and SQL components and administered SQL Server."
+        ],
+        "full": [
+          "Redesigned, remodeled and optimized BRAINS, an integrated client-server application supporting sales, purchasing, manufacturing, quality control and accounting for contact and eyeglass lenses.",
+          "Developed and maintained application functionality using Delphi 5, SQL and T-SQL on Windows NT; administered Microsoft SQL Server environments, including installation, configuration, security, performance monitoring and user support."
+        ]
+      }
+    },
+    {
+      "key": "ministry-of-education-bahrain",
+      "existing": true,
+      "title": "Software Developer",
+      "company": "Ministry of Education",
+      "location": "Manama, Bahrain",
+      "start": "1993-10",
+      "end": "1999-08",
+      "current": false,
+      "contractNote": "",
+      "websiteActive": true,
+      "resumeOrder": { "ats": 90, "direct": 90, "full": 90 },
+      "overrides": {
+        "full": { "techLine": "FoxPro, Delphi, SQL, Oracle." }
+      },
+      "bullets": {
+        "ats": [
+          "Designed and supported student-records and human-resources systems using FoxPro, Delphi, SQL and Oracle, covering database design, development, testing, deployment and end-user training."
+        ],
+        "full": [
+          "Designed, developed, tested and supported client-server applications for student records and human-resources management using FoxPro, Delphi, SQL and Oracle.",
+          "Contributed across the full software development lifecycle, including database design, development, testing, deployment, troubleshooting and end-user technical support.",
+          "Delivered computer training and provided technical support for operating systems, desktop applications and school computer laboratories."
+        ]
+      }
+    },
+    {
+      "key": "technical-air-conditioning",
+      "existing": true,
+      "title": "Software Architect & Developer",
+      "company": "Technical Air Conditioning Est.",
+      "location": "Manama, Bahrain",
+      "start": "1996-10",
+      "end": "1999-07",
+      "current": false,
+      "contractNote": "",
+      "websiteActive": true,
+      "resumeOrder": { "ats": 100, "direct": 100, "full": 100 },
+      "overrides": {
+        "full": { "techLine": "Delphi 4, FoxPro, SQL Server." }
+      },
+      "bullets": {
+        "ats": [
+          "Designed and developed accounting and personnel-management systems, including relational database architecture, using Delphi 4, FoxPro and SQL Server."
+        ],
+        "full": [
+          "Designed and developed accounting and personnel-management systems, including relational database architecture and implementation using Delphi 4, FoxPro and Microsoft SQL Server.",
+          "Analyzed business requirements and translated them into application functionality, providing testing, maintenance, troubleshooting and ongoing production support."
+        ]
+      }
+    }
+  ]
+}

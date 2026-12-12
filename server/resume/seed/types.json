@@ -1,0 +1,385 @@
+{
+  "version": 1,
+  "types": [
+    {
+      "slug": "ats",
+      "label": "ATS Resume",
+      "description": "A clean, single-column version optimized for applicant tracking systems and online job applications.",
+      "templateKey": "ats",
+      "templateVersion": 1,
+      "fileStem": "Ashraf_Kandil_ATS_Resume",
+      "sort": 0
+    },
+    {
+      "slug": "full",
+      "label": "Full Resume",
+      "description": "A comprehensive version with detailed experience, enterprise projects, skills, education and professional development.",
+      "templateKey": "full",
+      "templateVersion": 1,
+      "fileStem": "Ashraf_Kandil_Full_Resume",
+      "sort": 1
+    },
+    {
+      "slug": "direct",
+      "label": "Direct Resume",
+      "description": "A concise two-column version intended for direct professional sharing.",
+      "templateKey": "direct",
+      "templateVersion": 1,
+      "fileStem": "Ashraf_Kandil_Direct_Resume",
+      "sort": 2
+    }
+  ],
+  "sections": {
+    "ats": [
+      {
+        "key": "summary",
+        "kind": "summary",
+        "title": "PROFESSIONAL SUMMARY",
+        "displayStyle": "paragraph",
+        "sort": 10
+      },
+      {
+        "key": "skills",
+        "kind": "skills",
+        "title": "TECHNICAL SKILLS",
+        "displayStyle": "list",
+        "sort": 20,
+        "options": {
+          "columns": 1
+        }
+      },
+      {
+        "key": "experience",
+        "kind": "experience",
+        "title": "PROFESSIONAL EXPERIENCE",
+        "continuationTitle": "PROFESSIONAL EXPERIENCE (CONTINUED)",
+        "displayStyle": "composite",
+        "sort": 30,
+        "options": {
+          "techLine": false
+        }
+      },
+      {
+        "key": "personal_projects",
+        "kind": "personal_projects",
+        "title": "SELECTED AI & FULL-STACK PERSONAL PROJECTS",
+        "displayStyle": "list",
+        "sort": 40,
+        "options": {
+          "variant": "short"
+        }
+      },
+      {
+        "key": "education_development",
+        "kind": "education_development",
+        "title": "EDUCATION & PROFESSIONAL DEVELOPMENT",
+        "displayStyle": "list",
+        "sort": 50,
+        "options": {
+          "developmentLabel": "Professional development",
+          "listStyle": "bullet"
+        }
+      }
+    ],
+    "full": [
+      {
+        "key": "summary",
+        "kind": "summary",
+        "title": "Professional profile",
+        "displayStyle": "paragraph",
+        "sort": 10
+      },
+      {
+        "key": "skills",
+        "kind": "skills",
+        "title": "Core technical expertise",
+        "displayStyle": "list",
+        "sort": 20,
+        "options": {
+          "columns": 2
+        }
+      },
+      {
+        "key": "experience",
+        "kind": "experience",
+        "title": "Professional experience",
+        "continuationTitle": "Professional experience",
+        "displayStyle": "composite",
+        "sort": 30,
+        "options": {
+          "companyFirst": true,
+          "techLine": true,
+          "pageLabel": "CAREER HISTORY"
+        }
+      },
+      {
+        "key": "enterprise_projects",
+        "kind": "enterprise_projects",
+        "title": "Featured enterprise projects",
+        "continuationTitle": "Featured enterprise projects (continued)",
+        "displayStyle": "composite",
+        "sort": 40,
+        "options": {
+          "pageBreakBefore": true,
+          "domainLabels": true
+        }
+      },
+      {
+        "key": "education",
+        "kind": "education",
+        "title": "Education",
+        "displayStyle": "list",
+        "sort": 50
+      },
+      {
+        "key": "development",
+        "kind": "development",
+        "title": "Professional development & earlier technologies",
+        "displayStyle": "list",
+        "sort": 60,
+        "options": {
+          "includeAffiliations": true,
+          "includeCustom": true,
+          "labels": {
+            "certifications": "Professional development",
+            "custom": "Additional engineering experience",
+            "affiliations": "Earlier professional affiliations"
+          }
+        }
+      },
+      {
+        "key": "personal_projects",
+        "kind": "personal_projects",
+        "title": "Personal portfolio",
+        "displayStyle": "composite",
+        "sort": 70,
+        "options": {
+          "variant": "full",
+          "pageBreakBefore": true,
+          "subtitle": "Personal AI & full-stack projects"
+        }
+      }
+    ],
+    "direct": [
+      {
+        "key": "summary",
+        "kind": "summary",
+        "title": "PROFESSIONAL SUMMARY",
+        "region": "main",
+        "displayStyle": "paragraph",
+        "sort": 10
+      },
+      {
+        "key": "experience",
+        "kind": "experience",
+        "title": "PROFESSIONAL EXPERIENCE",
+        "region": "main",
+        "displayStyle": "composite",
+        "sort": 20,
+        "options": {
+          "techLine": false,
+          "continuationTitle": false
+        }
+      },
+      {
+        "key": "skills",
+        "kind": "skills",
+        "title": "TECHNICAL EXPERTISE",
+        "region": "sidebar",
+        "displayStyle": "list",
+        "sort": 10
+      },
+      {
+        "key": "personal_projects",
+        "kind": "personal_projects",
+        "title": "PUBLIC GITHUB PROJECTS",
+        "region": "sidebar",
+        "displayStyle": "list",
+        "sort": 20,
+        "options": {
+          "variant": "short",
+          "links": "anchor"
+        }
+      },
+      {
+        "key": "education",
+        "kind": "education",
+        "title": "EDUCATION",
+        "region": "sidebar",
+        "displayStyle": "list",
+        "sort": 30
+      },
+      {
+        "key": "development",
+        "kind": "development",
+        "title": "PROFESSIONAL DEVELOPMENT",
+        "region": "sidebar",
+        "displayStyle": "paragraph",
+        "sort": 40,
+        "options": {
+          "compact": true
+        }
+      },
+      {
+        "key": "domain_expertise",
+        "kind": "skills",
+        "title": "DOMAIN EXPERTISE",
+        "region": "sidebar",
+        "displayStyle": "list",
+        "sort": 50
+      }
+    ]
+  },
+  "settings": {
+    "ats": {
+      "page": {
+        "size": "Letter",
+        "margins": {
+          "top": 46,
+          "bottom": 46,
+          "left": 50.5,
+          "right": 50.5
+        }
+      },
+      "colors": {
+        "body": "#20262d",
+        "secondary": "#425363",
+        "heading": "#16354c",
+        "accent": "#16354c",
+        "name": "#16354c",
+        "rule": null
+      },
+      "sizes": {
+        "name": 26,
+        "title": 13,
+        "contact": 10,
+        "summary": 10.5,
+        "section": 12,
+        "jobTitle": 11,
+        "meta": 10,
+        "body": 10.5,
+        "bullet": 10.5,
+        "small": 10
+      },
+      "lineGap": 0.4,
+      "links": {
+        "mode": "none"
+      },
+      "bullets": {
+        "glyph": "•",
+        "indent": 0,
+        "textIndent": 11
+      },
+      "furniture": {
+        "footer": "Ashraf Kandil  ·  {page}"
+      }
+    },
+    "full": {
+      "page": {
+        "size": "Letter",
+        "margins": {
+          "top": 49.1,
+          "bottom": 46,
+          "left": 49.1,
+          "right": 49.1
+        }
+      },
+      "colors": {
+        "body": "#25323d",
+        "secondary": "#536777",
+        "heading": "#12776f",
+        "accent": "#12776f",
+        "name": "#18384d",
+        "rule": "#b7d4d2"
+      },
+      "sizes": {
+        "name": 30,
+        "title": 14,
+        "contact": 10,
+        "summary": 10.5,
+        "section": 15,
+        "jobTitle": 12,
+        "meta": 10,
+        "body": 10.5,
+        "bullet": 10.5,
+        "small": 10,
+        "development": 10.2
+      },
+      "lineGap": 0.4,
+      "continuationTop": 50,
+      "links": {
+        "mode": "none"
+      },
+      "bullets": {
+        "glyph": "•",
+        "indent": 0,
+        "textIndent": 12
+      },
+      "furniture": {
+        "headerName": "ASHRAF KANDIL",
+        "headerRole": "Lead Software Engineer • AI Engineer",
+        "footer": "ASHRAF KANDIL  /  {page} of {pages}"
+      }
+    },
+    "direct": {
+      "page": {
+        "size": "Letter",
+        "margins": {
+          "top": 40,
+          "bottom": 29,
+          "left": 39,
+          "right": 39
+        }
+      },
+      "columns": {
+        "main": 340,
+        "gutter": 18,
+        "sidebar": 168
+      },
+      "contentTop": 47.5,
+      "colors": {
+        "body": "#26333f",
+        "secondary": "#526774",
+        "heading": "#0e766f",
+        "accent": "#0e766f",
+        "name": "#17354d",
+        "rule": "#b4d5d1",
+        "topRule": "#0e766f"
+      },
+      "sizes": {
+        "name": 30,
+        "title": 13.5,
+        "contact": 9.5,
+        "summary": 10,
+        "section": 13,
+        "sidebarSection": 12,
+        "jobTitle": 11,
+        "meta": 9.5,
+        "body": 10,
+        "sidebarBody": 9.5,
+        "bullet": 10,
+        "small": 8.5
+      },
+      "lineGap": 0.3,
+      "links": {
+        "mode": "anchor",
+        "allowlist": [
+          "ashrafkandil.online",
+          "github.com",
+          "www.linkedin.com",
+          "linkedin.com"
+        ]
+      },
+      "bullets": {
+        "glyph": "•",
+        "indent": 0,
+        "textIndent": 9.4
+      },
+      "furniture": {
+        "footer": "ASHRAF KANDIL  /  {page}  of  {pages}",
+        "headerName": "ASHRAF KANDIL",
+        "headerRole": "Lead Software Engineer | AI Engineer"
+      }
+    }
+  }
+}

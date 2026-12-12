@@ -5,11 +5,16 @@ import { useCallback, useEffect, useState } from 'react';
  * view that is loaded into the area under the bar. The list is the single
  * source of truth for both the nav links and the URL hash.
  */
-export const VIEWS = ['home', 'about', 'experience', 'projects', 'personal', 'contact'] as const;
+export const VIEWS = ['home', 'about', 'experience', 'projects', 'personal', 'resume', 'contact'] as const;
 
 export type ViewId = (typeof VIEWS)[number];
 
 export const DEFAULT_VIEW: ViewId = 'home';
+
+/** True when a value (e.g. a nav-link key from the database) is a known view. */
+export function isViewId(value: string): value is ViewId {
+  return (VIEWS as readonly string[]).includes(value);
+}
 
 /**
  * Read the view out of `location.hash`.

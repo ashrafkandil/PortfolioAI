@@ -101,4 +101,23 @@ describe('Projects', () => {
     expect(container.querySelector('.project-experience-ticker')).toBeNull();
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
+
+  it('does not offer a PDF export beside the title', () => {
+    render(<Projects projects={[linkedProject]} loading={false} error={null} />);
+
+    expect(
+      screen.queryByRole('button', { name: 'Download the featured projects page as a PDF resume' })
+    ).toBeNull();
+  });
+
+  it('still offers no PDF export while loading or when there is nothing to export', () => {
+    const name = 'Download the featured projects page as a PDF resume';
+
+    render(<Projects projects={[]} loading error={null} />);
+    expect(screen.queryByRole('button', { name })).toBeNull();
+    cleanup();
+
+    render(<Projects projects={[]} loading={false} error="offline" />);
+    expect(screen.queryByRole('button', { name })).toBeNull();
+  });
 });

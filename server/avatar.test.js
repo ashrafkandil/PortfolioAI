@@ -27,7 +27,7 @@ describe('answerLocally', () => {
   });
 
   it('answers location questions', () => {
-    expect(ask('Where is Ashraf based?')).toContain('San Francisco');
+    expect(ask('Where is Ashraf based?')).toContain('Toronto');
   });
 
   it('treats "where did he work" as an experience question', () => {
@@ -35,9 +35,13 @@ describe('answerLocally', () => {
   });
 
   it('confirms a known skill with where it is used', () => {
-    const answer = ask('Does he know Django?');
-    expect(answer).toMatch(/^Yes, Django/);
-    expect(answer).toContain('E-Commerce Platform');
+    const answer = ask('Does he know Delphi?');
+    expect(answer).toMatch(/^Yes, Delphi/);
+    expect(answer).toContain('Bedrock - Life Insurance Administration System');
+  });
+
+  it('names the skill category for skills no project uses', () => {
+    expect(ask('Does he know Django?')).toMatch(/^Yes, Django.*Backend & APIs/);
   });
 
   it('matches special-character tech names as whole words', () => {
@@ -45,7 +49,7 @@ describe('answerLocally', () => {
   });
 
   it('narrates a project mentioned by a loose name', () => {
-    expect(ask('Tell me about the chatbot')).toMatch(/^AI-Powered Chatbot Platform:/);
+    expect(ask('Tell me about bedrock')).toMatch(/^Bedrock - Life Insurance Administration System:/);
   });
 
   it('lists projects for a generic question', () => {
@@ -57,7 +61,7 @@ describe('answerLocally', () => {
   });
 
   it('already fits in two sentences, so nothing gets cut off', () => {
-    for (const question of ['hi', 'who is he?', 'skills?', 'experience', 'projects', 'contact', 'the chatbot', 'Java?']) {
+    for (const question of ['hi', 'who is he?', 'skills?', 'experience', 'projects', 'contact', 'bedrock', 'Java?']) {
       const answer = ask(question);
       expect(limitSentences(answer)).toBe(answer);
     }
@@ -68,7 +72,7 @@ describe('navigation targets', () => {
   const goes = (question) => answerLocally(question, seed).target;
 
   it('points each kind of answer at its section', () => {
-    expect(goes('Tell me about the chatbot')).toBe('projects/chatbot-platform');
+    expect(goes('Tell me about bedrock')).toBe('projects/Bedrock');
     expect(goes('What projects has he built?')).toBe('projects');
     expect(goes('How can I contact him?')).toBe('contact');
     expect(goes('What is his experience?')).toBe('experience');
@@ -84,8 +88,8 @@ describe('navigation targets', () => {
   });
 
   it('only shows a skill in the skills list when it is listed there', () => {
-    // Suricata appears only in a project, not in the skills section.
-    expect(goes('Does he know Suricata?')).toBe('projects/security-monitor');
+    // Entity Framework appears only in a project, not in the skills section.
+    expect(goes('Does he know Entity Framework?')).toBe('projects/Locus-platfrom');
   });
 
   it('resolves keys to a view and element id, rejecting unknown ones', () => {
@@ -154,12 +158,12 @@ describe('avatar router (no Gemini or translator configured)', () => {
   });
 
   it('answers locally with where to navigate', async () => {
-    const response = await post('/query', { question: 'Tell me about the analytics dashboard', lang: 'en' });
+    const response = await post('/query', { question: 'Tell me about the commodities desktop', lang: 'en' });
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       source: 'local',
       lang: 'en',
-      target: { view: 'projects', anchor: 'project-analytics-dashboard' },
+      target: { view: 'projects', anchor: 'project-Commodities-Desktop' },
     });
   });
 

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "types": {
+    "ats": {
+      "skills": [
+        {
+          "title": "Languages & frameworks",
+          "items": ["C#", ".NET 10", "ASP.NET Core", "Python", "TypeScript", "JavaScript", "React", "Next.js", "Node.js", "Express", "Angular", "Java", "WPF", "WCF", "VB.NET", "React Native", "Expo", "DevExpress", "Telerik"]
+        },
+        {
+          "title": "AI & engineering tools",
+          "items": ["Claude Code", "GitHub Copilot", "Devin", "Windsurf", "Google Gemini", "agentic AI development workflows", "AI-assisted refactoring", "code migration", "Docker", "Git", "NuGet"]
+        },
+        {
+          "title": "Architecture & delivery",
+          "items": ["Enterprise software architecture", "full-stack development", "service-oriented architecture (SOA)", "API design", "microservices", "MVVM", "MVP", "MVC", "PRISM", "asynchronous programming", "multithreading", "parallel processing", "Agile/Scrum", "code reviews", "automated testing"]
+        },
+        {
+          "title": "Data & integration",
+          "items": ["SQL Server", "Oracle", "SQLite", "Sybase", "T-SQL", "Entity Framework", "LINQ", "Rx.NET", "SSIS", "data pipelines", "data validation", "fault tolerance", "role-based access control"]
+        },
+        {
+          "title": "Domain expertise",
+          "items": ["Commodities trading", "market data", "pricing", "portfolio positions", "P&L", "risk management", "trade execution and clearing", "operations automation", "insurance and brokerage"]
+        }
+      ]
+    },
+    "direct": {
+      "skills": [
+        {
+          "title": "Languages & frameworks",
+          "items": ["C#", ".NET 10", "ASP.NET Core", "Python", "TypeScript", "JavaScript", "React", "Next.js", "Node.js", "Express", "Angular", "Java", "WPF", "WCF", "VB.NET", "React Native", "Expo", "DevExpress", "Telerik"]
+        },
+        {
+          "title": "AI & engineering tools",
+          "items": ["Claude Code", "GitHub Copilot", "Devin", "Windsurf", "Google Gemini", "agentic AI development workflows", "AI-assisted refactoring", "code migration", "Docker", "Git", "NuGet"]
+        },
+        {
+          "title": "Architecture & delivery",
+          "items": ["Enterprise software architecture", "full-stack development", "service-oriented architecture (SOA)", "API design", "microservices", "MVVM", "MVP", "MVC", "PRISM", "asynchronous programming", "multithreading", "parallel processing", "Agile/Scrum", "code reviews", "automated testing"]
+        },
+        {
+          "title": "Data & integration",
+          "items": ["SQL Server", "Oracle", "SQLite", "Sybase", "T-SQL", "Entity Framework", "LINQ", "Rx.NET", "SSIS", "data pipelines", "data validation", "fault tolerance", "role-based access control"]
+        }
+      ],
+      "domain_expertise": [
+        {
+          "title": "Domain expertise",
+          "items": ["Commodities trading", "market data", "pricing", "portfolio positions", "P&L", "risk management", "trade execution and clearing", "operations automation", "insurance and brokerage"]
+        }
+      ]
+    },
+    "full": {
+      "skills": [
+        {
+          "title": "Enterprise architecture & delivery",
+          "items": ["C#", ".NET 10", "ASP.NET Core", "WPF", "WCF", "SOA", "microservices", "MVVM", "MVC", "MVP", "PRISM", "Agile/Scrum", "SDLC", "TDD", "code review"]
+        },
+        {
+          "title": "Full-stack & mobile development",
+          "items": ["React", "Next.js", "Angular", "TypeScript", "JavaScript", "Node.js", "Express", "Python", "Java", "React Native", "Expo", "HTML", "CSS"]
+        },
+        {
+          "title": "AI-assisted software engineering",
+          "items": ["Claude Code", "GitHub Copilot", "Windsurf", "Devin", "Google Gemini", "agentic development", "AI-assisted refactoring", "code migration", "automated testing"]
+        },
+        {
+          "title": "Data, integration & performance",
+          "items": ["SQL Server", "Oracle", "SQLite", "Sybase", "Entity Framework", "T-SQL", "LINQ", "Rx.NET", "SSIS", "multithreading", "asynchronous and parallel processing"]
+        }
+      ]
+    }
+  }
+}

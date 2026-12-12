@@ -25,7 +25,7 @@ db.exec('PRAGMA foreign_keys = ON;');
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA busy_timeout = 5000;');
 
-db.exec(`
+const schemaSql = `
 CREATE TABLE IF NOT EXISTS profile (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   site_name TEXT NOT NULL,
@@ -212,7 +212,235 @@ CREATE TABLE IF NOT EXISTS messages (
   message TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-`);
+
+-- Resume system. Content is structured; per-type wording lives in
+-- resume_overrides, per-type selection/order in resume_visibility, and section
+-- visibility/order/titles in resume_sections. A row with no visibility row is
+-- visible for that type; an explicit visible=0 row hides it. Templates receive
+-- a composed document and never query these tables.
+
+CREATE TABLE IF NOT EXISTS resume_types (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  label TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  template_key TEXT NOT NULL,
+  template_version INTEGER NOT NULL DEFAULT 1,
+  file_stem TEXT NOT NULL,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  sort INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS resume_sections (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  resume_type_id INTEGER NOT NULL REFERENCES resume_types(id) ON DELETE CASCADE,
+  section_key TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('summary', 'skills', 'experience', 'enterprise_projects', 'personal_projects', 'education', 'development', 'education_development', 'affiliations', 'custom')),
+  title TEXT NOT NULL,
+  continuation_title TEXT NOT NULL DEFAULT '',
+  region TEXT NOT NULL DEFAULT 'main' CHECK (region IN ('main', 'sidebar')),
+  display_style TEXT NOT NULL DEFAULT 'list' CHECK (display_style IN ('list', 'paragraph', 'composite')),
+  show_heading INTEGER NOT NULL DEFAULT 1 CHECK (show_heading IN (0, 1)),
+  visible INTEGER NOT NULL DEFAULT 1 CHECK (visible IN (0, 1)),
+  sort INTEGER NOT NULL DEFAULT 0,
+  options_json TEXT NOT NULL DEFAULT '{}',
+  UNIQUE (resume_type_id, section_key)
+);
+
+-- Shared resume copy. These are the resume's own bullets; the website's
+-- experience_duties are deliberately a different editorial surface.
+CREATE TABLE IF NOT EXISTS experience_bullets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL UNIQUE,
+  experience_id INTEGER NOT NULL REFERENCES experiences(id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  style TEXT NOT NULL DEFAULT 'bullet' CHECK (style IN ('bullet', 'paragraph')),
+  sort INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS project_writeups (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL UNIQUE,
+  project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE UNIQUE,
+  title TEXT NOT NULL,
+  tagline TEXT NOT NULL DEFAULT '',
+  summary TEXT NOT NULL DEFAULT '',
+  capabilities TEXT NOT NULL DEFAULT '',
+  domain_label TEXT NOT NULL DEFAULT '',
+  sort INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS project_writeup_tech (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  writeup_id INTEGER NOT NULL REFERENCES project_writeups(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS personal_project_writeups (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL UNIQUE,
+  personal_project_id INTEGER NOT NULL REFERENCES personal_projects(id) ON DELETE CASCADE UNIQUE,
+  title TEXT NOT NULL,
+  short_text TEXT NOT NULL DEFAULT '',
+  tagline TEXT NOT NULL DEFAULT '',
+  summary TEXT NOT NULL DEFAULT '',
+  sort INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS personal_project_writeup_tech (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  writeup_id INTEGER NOT NULL REFERENCES personal_project_writeups(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS personal_project_bullets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL UNIQUE,
+  personal_project_id INTEGER NOT NULL REFERENCES personal_projects(id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS resume_skill_groups (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  resume_type_id INTEGER NOT NULL REFERENCES resume_types(id) ON DELETE CASCADE,
+  section_key TEXT NOT NULL DEFAULT 'skills',
+  title TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0,
+  visible INTEGER NOT NULL DEFAULT 1 CHECK (visible IN (0, 1)),
+  UNIQUE (resume_type_id, section_key, title)
+);
+
+CREATE TABLE IF NOT EXISTS resume_skill_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS resume_skill_group_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  group_id INTEGER NOT NULL REFERENCES resume_skill_groups(id) ON DELETE CASCADE,
+  skill_id INTEGER NOT NULL REFERENCES resume_skill_items(id) ON DELETE CASCADE,
+  sort INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (group_id, skill_id)
+);
+
+CREATE TABLE IF NOT EXISTS educations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL UNIQUE,
+  school TEXT NOT NULL,
+  credential TEXT NOT NULL,
+  field_of_study TEXT NOT NULL DEFAULT '',
+  period TEXT NOT NULL DEFAULT '',
+  location TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  sort INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS certifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  issuer TEXT NOT NULL DEFAULT '',
+  year TEXT NOT NULL DEFAULT '',
+  sort INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS affiliations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS custom_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL UNIQUE,
+  section_id INTEGER NOT NULL REFERENCES resume_sections(id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  style TEXT NOT NULL DEFAULT 'paragraph' CHECK (style IN ('bullet', 'paragraph')),
+  sort INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Bounded polymorphism: entity_kind is CHECK-constrained and the composition
+-- layer validates that entity_id exists in the matching table. Kind names are
+-- unambiguous per table. See scripts/check-resume-integrity.mjs.
+CREATE TABLE IF NOT EXISTS resume_visibility (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity_kind TEXT NOT NULL CHECK (entity_kind IN ('experience', 'experience_bullet', 'project', 'project_writeup', 'personal_project', 'personal_project_bullet', 'education', 'certification', 'affiliation', 'skill_group', 'skill_item', 'custom_item')),
+  entity_id INTEGER NOT NULL,
+  resume_type_id INTEGER NOT NULL REFERENCES resume_types(id) ON DELETE CASCADE,
+  visible INTEGER NOT NULL DEFAULT 1 CHECK (visible IN (0, 1)),
+  sort INTEGER,
+  UNIQUE (entity_kind, entity_id, resume_type_id)
+);
+
+-- field is a whitelisted column name per kind (enforced in the composition
+-- layer): experience -> title/company/location/period_text/tech_line,
+-- experience_bullet -> text, project_writeup -> title/tagline/summary/...,
+-- profile -> professional_title/professional_summary/location/website_url.
+CREATE TABLE IF NOT EXISTS resume_overrides (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity_kind TEXT NOT NULL CHECK (entity_kind IN ('profile', 'experience', 'experience_bullet', 'project', 'project_writeup', 'personal_project', 'personal_project_bullet', 'education', 'certification', 'affiliation', 'skill_group', 'skill_item', 'custom_item')),
+  entity_id INTEGER NOT NULL,
+  resume_type_id INTEGER NOT NULL REFERENCES resume_types(id) ON DELETE CASCADE,
+  field TEXT NOT NULL,
+  text TEXT NOT NULL,
+  UNIQUE (entity_kind, entity_id, resume_type_id, field)
+);
+
+-- Bounded presentation config only (margins, palette, sizes, columns).
+-- Layout logic itself lives in the template modules, never here.
+CREATE TABLE IF NOT EXISTS template_settings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  resume_type_id INTEGER NOT NULL REFERENCES resume_types(id) ON DELETE CASCADE,
+  key TEXT NOT NULL,
+  value_json TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (resume_type_id, key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_resume_sections_type ON resume_sections (resume_type_id, sort);
+CREATE INDEX IF NOT EXISTS idx_experience_bullets_exp ON experience_bullets (experience_id, sort);
+CREATE INDEX IF NOT EXISTS idx_project_writeup_tech ON project_writeup_tech (writeup_id, sort);
+CREATE INDEX IF NOT EXISTS idx_personal_project_writeups ON personal_project_writeups (sort, id);
+CREATE INDEX IF NOT EXISTS idx_personal_project_writeup_tech ON personal_project_writeup_tech (writeup_id, sort);
+CREATE INDEX IF NOT EXISTS idx_personal_project_bullets ON personal_project_bullets (personal_project_id, sort);
+CREATE INDEX IF NOT EXISTS idx_resume_skill_groups_type ON resume_skill_groups (resume_type_id, section_key, sort);
+CREATE INDEX IF NOT EXISTS idx_resume_overrides_lookup ON resume_overrides (resume_type_id, entity_kind, entity_id);
+CREATE INDEX IF NOT EXISTS idx_resume_visibility_lookup ON resume_visibility (resume_type_id, entity_kind, entity_id);
+`;
+
+db.exec(schemaSql);
 
 // CREATE TABLE IF NOT EXISTS does not add columns to a table that already exists,
 // so databases created before the status flag need it added explicitly.
@@ -225,6 +453,9 @@ const profileColumns = db.prepare('PRAGMA table_info(profile)').all();
 const profileColumnNames = profileColumns.map((c) => c.name);
 const newProfileColumns = [
   'avatar_image',
+  'professional_title',
+  'professional_summary',
+  'website_url',
   'contact_title',
   'contact_intro',
   'contact_form_title',
@@ -241,6 +472,66 @@ for (const col of newProfileColumns) {
   if (!profileColumnNames.includes(col)) {
     db.exec(`ALTER TABLE profile ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
   }
+}
+
+/**
+ * Additive migration helper. `CREATE TABLE IF NOT EXISTS` cannot add columns to
+ * an existing table, so new columns are added explicitly. Every definition is
+ * defaulted, so existing rows and the website queries keep working unchanged.
+ */
+function ensureColumn(table, name, definition) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!columns.some((column) => column.name === name)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
+  }
+}
+
+// Resume-facing facts kept separate from the website's `company`/`period`
+// display strings. The website continues to read the original columns.
+ensureColumn('experiences', 'company_name', "TEXT NOT NULL DEFAULT ''");
+ensureColumn('experiences', 'location', "TEXT NOT NULL DEFAULT ''");
+ensureColumn('experiences', 'start_date', 'TEXT');
+ensureColumn('experiences', 'end_date', 'TEXT');
+ensureColumn('experiences', 'is_current', 'INTEGER NOT NULL DEFAULT 0 CHECK (is_current IN (0, 1))');
+ensureColumn('experiences', 'contract_note', "TEXT NOT NULL DEFAULT ''");
+ensureColumn('experiences', 'is_active', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))');
+ensureColumn('projects', 'is_active', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))');
+ensureColumn('personal_projects', 'tagline', "TEXT NOT NULL DEFAULT ''");
+ensureColumn('personal_projects', 'is_active', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))');
+
+// The resume tables were drafted once without the final columns. Fail loudly
+// instead of silently composing against an old shape; the tables are empty in
+// that case, so dropping them is safe (and is what the error message says).
+function requireColumns(table, columns) {
+  const present = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
+  const missing = columns.filter((column) => !present.includes(column));
+  if (missing.length === 0) return;
+  const row = db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get();
+  if (row.count > 0) {
+    throw new Error(
+      `Resume table ${table} is missing columns: ${missing.join(', ')}. ` +
+        'It already contains data; migrate it manually before starting the server.'
+    );
+  }
+  db.exec(`DROP TABLE ${table}`);
+  db.exec(schemaSql);
+}
+
+const hasResumeTables = db
+  .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'resume_types'")
+  .get();
+if (hasResumeTables) {
+  requireColumns('resume_sections', [
+    'kind',
+    'title',
+    'continuation_title',
+    'region',
+    'display_style',
+    'show_heading',
+    'options_json',
+  ]);
+  requireColumns('resume_visibility', ['visible', 'sort']);
+  requireColumns('resume_overrides', ['field', 'text']);
 }
 
 export function saveMessage({ name, email, message }) {
@@ -265,7 +556,7 @@ function readSiteData() {
     skills: skillsStmt.all(category.id).map((r) => r.name),
   }));
 
-  const experience = db.prepare('SELECT * FROM experiences ORDER BY sort, id').all().map((row) => ({
+  const experience = db.prepare('SELECT * FROM experiences WHERE is_active = 1 ORDER BY sort, id').all().map((row) => ({
     id: row.key,
     title: row.title,
     period: row.period,
@@ -280,7 +571,7 @@ function readSiteData() {
       .map((r) => r.name),
   }));
 
-  const projects = db.prepare('SELECT * FROM projects ORDER BY sort, id').all().map((row) => ({
+  const projects = db.prepare('SELECT * FROM projects WHERE is_active = 1 ORDER BY sort, id').all().map((row) => ({
     id: row.key,
     icon: row.icon,
     title: row.title,
@@ -310,7 +601,7 @@ function readSiteData() {
       .map((e) => ({ id: e.key, title: e.title, company: e.company, period: e.period })),
   }));
 
-  const personalProjects = db.prepare('SELECT * FROM personal_projects ORDER BY sort, id').all().map((row) => ({
+  const personalProjects = db.prepare('SELECT * FROM personal_projects WHERE is_active = 1 ORDER BY sort, id').all().map((row) => ({
     id: row.key,
     icon: row.icon,
     title: row.title,

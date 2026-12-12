@@ -15,6 +15,7 @@ function makeSiteData(name: string): SiteData {
       tagline: '',
       shortBio: '',
       image: '',
+      avatarImage: '',
       email: '',
       phone: '',
       location: '',
@@ -36,6 +37,10 @@ function makeSiteData(name: string): SiteData {
     projects: [],
     personalProjects: [],
     formEndpoint: '',
+    siteMeta: null,
+    navLinks: [],
+    avatarSettings: null,
+    pronunciations: [],
   };
 }
 

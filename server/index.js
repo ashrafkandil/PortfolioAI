@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { db, getSiteData, saveMessage } from './db.js';
 import { createAvatarRouter } from './avatar.js';
+import { createResumeRouter } from './resume-pdf.js';
+import { createResumeApiRouter } from './resume/api.js';
 import { projectNarration } from './avatar-knowledge.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -29,6 +31,12 @@ app.get('/api/site-data', (_req, res) => {
 });
 
 app.use('/api/avatar', createAvatarRouter());
+
+// Resume-style PDF for the Experience, Projects and Personal views.
+app.use('/api/resume', createResumeRouter());
+
+// Database-driven resume documents: list, inline preview and download.
+app.use('/api/resumes', createResumeApiRouter());
 
 app.post('/api/contact', (req, res) => {
   const { name, email, message } = req.body ?? {};

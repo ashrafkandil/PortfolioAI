@@ -92,7 +92,9 @@ export default function Projects({ projects, loading, error }: ProjectsProps) {
   return (
     <section id="projects" className="projects">
       <div className="container">
-        <h2 className="section-title">Featured Projects</h2>
+        <div className="section-heading">
+          <h2 className="section-title">Featured Projects</h2>
+        </div>
         {loading && <p className="data-status">Loading projects&hellip;</p>}
         {!loading && error && (
           <p className="data-status error" role="alert">

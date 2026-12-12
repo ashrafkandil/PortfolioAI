@@ -156,7 +156,7 @@ try {
   });
 
   const insertProject = db.prepare(
-    'INSERT INTO projects (key, icon, title, description, sort) VALUES (?, ?, ?, ?, ?)'
+    'INSERT INTO projects (key, icon, title, description, sort, is_active) VALUES (?, ?, ?, ?, ?, ?)'
   );
   const insertFeature = db.prepare('INSERT INTO project_features (project_id, text, sort) VALUES (?, ?, ?)');
   const insertProjectTech = db.prepare('INSERT INTO project_tech (project_id, name, sort) VALUES (?, ?, ?)');
@@ -165,7 +165,15 @@ try {
   );
   const projectIds = new Map();
   source.projects.forEach((project, i) => {
-    const { lastInsertRowid } = insertProject.run(project.id, project.icon, project.title, project.description, i);
+    // isActive defaults to 1 so entries written before the flag existed stay visible.
+    const { lastInsertRowid } = insertProject.run(
+      project.id,
+      project.icon,
+      project.title,
+      project.description,
+      i,
+      project.isActive ?? 1
+    );
     const id = Number(lastInsertRowid);
     projectIds.set(project.id, id);
     project.features.forEach((feature, j) => insertFeature.run(id, feature, j));
@@ -188,7 +196,7 @@ try {
   });
 
   const insertPersonalProject = db.prepare(
-    'INSERT INTO personal_projects (key, icon, title, description, sort) VALUES (?, ?, ?, ?, ?)'
+    'INSERT INTO personal_projects (key, icon, title, description, sort, is_active) VALUES (?, ?, ?, ?, ?, ?)'
   );
   const insertPersonalFeature = db.prepare(
     'INSERT INTO personal_project_features (project_id, text, sort) VALUES (?, ?, ?)'
@@ -203,7 +211,8 @@ try {
       project.icon,
       project.title,
       project.description,
-      i
+      i,
+      project.isActive ?? 1
     );
     const id = Number(lastInsertRowid);
     project.features.forEach((feature, j) => insertPersonalFeature.run(id, feature, j));

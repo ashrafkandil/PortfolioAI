@@ -89,6 +89,17 @@ export interface NavLink {
   label: string;
 }
 
+/** One database-driven resume document, as listed by GET /api/resumes. */
+export interface ResumeTypeSummary {
+  slug: string;
+  label: string;
+  description: string;
+  /** Template key, e.g. "ats" | "full" | "direct". */
+  template: string;
+  /** Base name used for the download file (without extension). */
+  fileStem: string;
+}
+
 export interface AvatarSettings {
   image: string;
   welcomeMessage: string;

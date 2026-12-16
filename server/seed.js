@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { db } from './db.js';
+import { db, DEFAULT_ENGINEERING_PHILOSOPHY } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const source = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-data.json'), 'utf8'));
@@ -60,8 +60,8 @@ try {
   }
 
   db.prepare(
-    `INSERT INTO profile (id, site_name, name, role, tagline, short_bio, image, avatar_image, email, phone, location, form_endpoint, contact_title, contact_intro, contact_form_title, contact_form_name_placeholder, contact_form_email_placeholder, contact_form_message_placeholder, contact_form_submit_text, contact_form_sending_text, contact_form_success_text, contact_form_error_text, contact_form_mailto_success)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO profile (id, site_name, name, role, tagline, short_bio, image, avatar_image, email, phone, location, form_endpoint, contact_title, contact_intro, contact_form_title, contact_form_name_placeholder, contact_form_email_placeholder, contact_form_message_placeholder, contact_form_submit_text, contact_form_sending_text, contact_form_success_text, contact_form_error_text, contact_form_mailto_success, engineering_philosophy)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     source.profile.siteName ?? 'Portfolio',
     source.profile.name,
@@ -84,7 +84,8 @@ try {
     source.profile.contactFormSendingText ?? 'Sending...',
     source.profile.contactFormSuccessText ?? 'Thank you, {name}! Your message has been sent.',
     source.profile.contactFormErrorText ?? 'Something went wrong. Please try again or email me directly.',
-    source.profile.contactFormMailtoSuccess ?? 'Your email client should open with the message pre-filled.'
+    source.profile.contactFormMailtoSuccess ?? 'Your email client should open with the message pre-filled.',
+    source.profile.engineeringPhilosophy ?? DEFAULT_ENGINEERING_PHILOSOPHY
   );
 
   // Seed site_meta

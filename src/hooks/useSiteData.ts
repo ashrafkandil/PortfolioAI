@@ -3,6 +3,12 @@ import type { SiteData } from '../types';
 
 const REFRESH_INTERVAL_MS = 5_000;
 
+// Database image paths belong to the site root, including on /portfolio/.
+function siteImageUrl(image: string): string {
+  if (!image || /^(?:[a-z][a-z\d+.-]*:|\/)/i.test(image)) return image;
+  return `/${image.replace(/^(?:\.\/)+/, '')}`;
+}
+
 interface SiteDataState {
   data: SiteData | null;
   loading: boolean;
@@ -34,7 +40,18 @@ export function useSiteData(): SiteDataState {
         if (!response.ok) {
           throw new Error(`Failed to load data (HTTP ${response.status})`);
         }
-        const data = (await response.json()) as SiteData;
+        const loaded = (await response.json()) as SiteData;
+        const data: SiteData = {
+          ...loaded,
+          profile: {
+            ...loaded.profile,
+            image: siteImageUrl(loaded.profile.image),
+            avatarImage: siteImageUrl(loaded.profile.avatarImage),
+          },
+          avatarSettings: loaded.avatarSettings
+            ? { ...loaded.avatarSettings, image: siteImageUrl(loaded.avatarSettings.image) }
+            : loaded.avatarSettings,
+        };
         if (active && request === controller) setState({ data, loading: false, error: null });
       } catch (error) {
         if (

@@ -1,0 +1,11 @@
+services:
+  portfolio:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-3001}:3001"
+    environment:
+      PORT: "3001"
+      DB_PATH: /data/portfolio.db
+    volumes:
+      - ./deployment-data:/data

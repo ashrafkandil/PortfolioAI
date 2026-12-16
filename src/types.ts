@@ -57,6 +57,7 @@ export interface Profile {
   role: string;
   tagline: string;
   shortBio: string;
+  engineeringPhilosophy: string;
   image: string;
   avatarImage: string;
   email: string;

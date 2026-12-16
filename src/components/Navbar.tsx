@@ -15,7 +15,7 @@ interface NavbarProps {
 }
 
 const DEFAULT_LINKS: NavLink[] = [
-  { key: 'home', label: 'Home' },
+  { key: 'home', label: 'Overview' },
   { key: 'about', label: 'About' },
   { key: 'experience', label: 'Experience' },
   { key: 'projects', label: 'Projects' },
@@ -69,6 +69,9 @@ export default function Navbar({ siteName, image, active, onNavigate, navLinks }
             <span />
           </button>
           <ul className={`nav-menu${menuOpen ? ' active' : ''}`} id="navMenu">
+            <li>
+              <a href="/" className="nav-link">Home</a>
+            </li>
             {links.map((link) => (
               <li key={link.key}>
                 <a
@@ -82,7 +85,7 @@ export default function Navbar({ siteName, image, active, onNavigate, navLinks }
                     if (isViewId(link.key)) open(link.key);
                   }}
                 >
-                  {link.label}
+                  {link.key === 'home' && link.label === 'Home' ? 'Overview' : link.label}
                 </a>
               </li>
             ))}

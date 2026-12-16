@@ -5,6 +5,8 @@ import { DatabaseSync } from 'node:sqlite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+export const DEFAULT_ENGINEERING_PHILOSOPHY = 'AI engineering is software engineering with powerful existing tools—used to build reliable products that turn intelligence into real-world value.';
+
 // The database is durable runtime data, not code. By default it sits next to the
 // server (gitignored), but setting DB_PATH points it at a persistent location
 // outside the deploy folder - a mounted volume in production, a shared file in
@@ -33,6 +35,7 @@ CREATE TABLE IF NOT EXISTS profile (
   role TEXT NOT NULL,
   tagline TEXT NOT NULL DEFAULT '',
   short_bio TEXT NOT NULL DEFAULT '',
+  engineering_philosophy TEXT NOT NULL DEFAULT '${DEFAULT_ENGINEERING_PHILOSOPHY}',
   image TEXT NOT NULL DEFAULT '',
   avatar_image TEXT NOT NULL DEFAULT '',
   email TEXT NOT NULL DEFAULT '',
@@ -486,6 +489,10 @@ function ensureColumn(table, name, definition) {
   }
 }
 
+// Existing profiles receive the initial quote only when the column is added.
+// Later edits, including an empty quote, remain database-owned.
+ensureColumn('profile', 'engineering_philosophy', `TEXT NOT NULL DEFAULT '${DEFAULT_ENGINEERING_PHILOSOPHY}'`);
+
 // Resume-facing facts kept separate from the website's `company`/`period`
 // display strings. The website continues to read the original columns.
 ensureColumn('experiences', 'company_name', "TEXT NOT NULL DEFAULT ''");
@@ -634,6 +641,7 @@ function readSiteData() {
       role: profileRow.role,
       tagline: profileRow.tagline,
       shortBio: profileRow.short_bio,
+      engineeringPhilosophy: profileRow.engineering_philosophy,
       image: profileRow.image,
       avatarImage: profileRow.avatar_image,
       email: profileRow.email,

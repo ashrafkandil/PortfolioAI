@@ -79,13 +79,25 @@ durable; the JSON seed uses stable string IDs for records.
 
 ## Checks and local deployment
 
+The entrance page's **My engineering philosophy** quote is stored in
+`profile.engineering_philosophy` (the row with `id = 1`) in SQLite. Edit that
+field in your database editor; the page picks up committed changes on its next
+five-second refresh. The attribution uses `profile.name`. Set the quote to an
+empty string to hide the section. Existing databases receive the initial quote
+through an additive migration when the API starts; restart the API after
+updating the application. Later starts and seed runs preserve your edits.
+
 GitHub Actions runs the test suite and production build on pushes and pull
 requests. It does not deploy the site: GitHub-hosted runners cannot deploy to
 your local computer, and no hosted destination is configured.
 
-For a local production-style run, use `npm run deploy:local`. It seeds only if
-the database is empty, builds the frontend, and starts the Express server at
+For a local production-style run, use `npm run deploy:local`. It builds the
+frontend and starts the Express server using the existing database at
 `http://localhost:3001` (or the port set in `.env`). Keep the server process
 running to serve the built site. Before deploying to any remote environment,
 choose a host and persistent database location; do not put the local SQLite
 database or its backups in Git.
+
+The entrance, portfolio, and cinematic Journey are served together from one
+build. See [docs/deployment.md](docs/deployment.md) for routes, setup, persistent
+storage requirements, and container setup.

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ashraf Kandil — The Architect's Journey</title>
+  <meta name="description" content="Seven chapters. 54 seconds. Three decades of software engineering, architecture and applied AI.">
+  <meta name="theme-color" content="#090c0e">
+  <meta property="og:title" content="Ashraf Kandil — The Architect's Journey">
+  <meta property="og:description" content="Seven chapters through three decades of building software.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="fonts/barlow-condensed-900.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="posters/journey-workstation-refined.webp" as="image">
+  <link rel="stylesheet" href="journey.css">
+</head>
+<body>
+  <section class="entry" id="entry" aria-labelledby="entry-title">
+    <div class="entry-content">
+      <h1 class="wordmark entry-wordmark" id="entry-title">ASHRAF<span>/</span>KANDIL</h1>
+      <p class="ingest-label"><span class="record-dot" aria-hidden="true"></span><span id="load-label">LOADING FILM</span></p>
+      <p class="media-online" id="media-online" aria-live="polite">7 CHAPTERS · 54 SECONDS</p>
+      <progress id="load-progress" max="100" value="0" aria-label="Film loading progress"></progress>
+      <div class="load-meta"><span id="load-percent">0%</span><span>00:00:54:00</span></div>
+      <div class="entry-actions">
+        <button class="button button-orange" id="enter-sound" type="button"><span aria-hidden="true">▶</span> ENTER WITH SOUND</button>
+        <button class="button" id="enter-silent" type="button">ENTER SILENT</button>
+      </div>
+      <a class="entry-portfolio" href="/">← Home</a>
+    </div>
+  </section>
+
+  <main class="studio" id="studio" aria-label="The Architect's Journey film player" hidden>
+    <header class="topbar">
+      <button class="wordmark top-brand" id="return-entry" aria-label="Return to the entrance" type="button"><span class="record-dot" aria-hidden="true"></span>ASHRAF<span>/</span>KANDIL</button>
+      <p class="sequence">SEQ_01 · <strong>THE_ARCHITECTS_JOURNEY</strong>_54s.mp4</p>
+      <div class="top-actions">
+        <button class="sound-bars" id="sound-toggle" type="button" aria-label="Turn sound on" aria-pressed="false" title="Sound (M)"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+        <a class="portfolio-button" href="/portfolio/#/home" aria-label="Explore portfolio"><span>Explore </span>portfolio</a>
+        <a class="hire-button" href="/portfolio/#/contact">Let's talk</a>
+      </div>
+    </header>
+
+    <div class="stage" id="stage" tabindex="0" aria-label="Film. Space to play or pause.">
+      <img class="stage-poster" id="stage-poster" src="posters/journey-workstation-refined.webp" alt="Ashraf at a workstation with monitors, a keyboard and coffee." width="1920" height="1080">
+      <video id="journey-video" class="stage-video" preload="auto" playsinline muted src="media/the-architects-journey-54s-720p.mp4" aria-label="The Architect's Journey, seven chapters in 54 seconds"></video>
+      <div class="stage-shade" aria-hidden="true"></div>
+      <div class="scanlines" aria-hidden="true"></div>
+      <div class="opening-copy" id="opening-copy">
+        <p class="scene-eyebrow">SC 00 · COLD OPEN <span></span></p>
+        <p class="location">SOFTWARE ENGINEERING · ARCHITECTURE · AI</p>
+        <h2>ASHRAF<br><span>KANDIL</span></h2>
+        <p class="identity-line">Software engineer. Architect. AI builder.</p>
+        <p class="opening-statement">Engineering systems. <span>Designing intelligence.</span></p>
+        <button class="film-start" id="film-start" type="button">▶ PLAY FILM <span>54 SECONDS</span></button>
+      </div>
+      <div class="chapter-copy" id="chapter-copy" hidden>
+        <p class="scene-eyebrow" id="chapter-number"></p>
+        <h2 id="chapter-title"></h2>
+        <p id="chapter-description"></p>
+        <p class="keywords" id="chapter-keywords"></p>
+        <p class="development" id="chapter-development" hidden>IN DEVELOPMENT</p>
+        <a id="chapter-link" href="/portfolio/#/about"></a>
+      </div>
+      <div class="loading-note" id="player-loading" role="status" hidden>LOADING FILM…</div>
+      <div class="error-panel" id="player-error" role="alert" hidden><p>The film could not load.</p><button class="button" id="retry" type="button">TRY AGAIN</button><a href="/portfolio/#/home">Explore the portfolio ↗</a></div>
+      <p class="sr-only" id="chapter-live" aria-live="polite"></p>
+    </div>
+
+    <footer class="editor" aria-label="Film timeline">
+      <div class="transport">
+        <div class="transport-main"><button id="play-toggle" class="play-toggle" type="button" aria-label="Play the film">▶</button><output id="time-display" aria-label="Current time">00:00:00:00</output></div>
+        <div class="transport-meta"><span id="transport-scene">SC 00 · COLD OPEN</span><button id="restart" type="button" aria-label="Restart the film" title="Restart">↺</button><button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen (F)">⛶</button></div>
+      </div>
+      <div class="tracks">
+        <div class="time-ruler" aria-hidden="true"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span><span>00:30</span><span>00:35</span><span>00:40</span><span>00:45</span><span>00:50</span></div>
+        <input id="seek" class="seek" type="range" min="0" max="54" step="0.05" value="0" aria-label="Seek through the film" aria-valuetext="0 seconds of 54 seconds">
+        <div class="title-track" aria-hidden="true"><span>T</span><span>T</span><span>T</span><span>T</span><span>T</span><span>T</span><span>T</span></div>
+        <nav class="chapter-timeline" aria-label="Film chapters">
+          <button type="button" data-index="0" title="Foundations">FOUNDATIONS</button><button type="button" data-index="1" title="Engineering at Scale">ENGINEERING</button><button type="button" data-index="2" title="Inside Capital Markets">CAPITAL MARKETS</button><button type="button" data-index="3" title="The Architect">ARCHITECTURE</button><button type="button" data-index="4" title="The AI Evolution">AI EVOLUTION</button><button type="button" data-index="5" title="Building the Future — In development">BUILDING THE FUTURE</button><button type="button" data-index="6" title="The Next Chapter">NEXT CHAPTER</button>
+        </nav>
+        <div class="audio-track" aria-hidden="true"></div>
+        <div class="playhead" id="playhead" aria-hidden="true"><span></span></div>
+        <span class="track-label track-label-v2" aria-hidden="true">V2</span><span class="track-label track-label-v1" aria-hidden="true">V1</span><span class="track-label track-label-a1" aria-hidden="true">A1</span>
+      </div>
+    </footer>
+  </main>
+  <noscript><p class="no-script">Enable JavaScript to enter the film, or <a href="/portfolio/#/home">explore the portfolio</a>.</p></noscript>
+  <script src="journey.js" defer></script>
+</body>
+</html>

@@ -12,3 +12,4 @@ dist
 # Only the backups folder stays gitignored.
 server/data/backups/
 server/data/portfolio.sqbpro
+deployment-data/

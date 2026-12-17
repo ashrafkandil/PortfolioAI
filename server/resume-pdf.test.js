@@ -66,7 +66,7 @@ describe('resume pdf routes', () => {
     expect((await response.json()).error).toMatch(/Unknown resume section/);
   });
 
-  it('reports an empty database instead of sending a broken file', async () => {
+  it('reports a missing database profile instead of sending a broken file', async () => {
     const app = express();
     app.use('/api/resume', createResumeRouter({ getData: () => null }));
     let emptyServer;
@@ -76,7 +76,7 @@ describe('resume pdf routes', () => {
     try {
       const response = await fetch(`http://127.0.0.1:${emptyServer.address().port}/api/resume/projects`);
       expect(response.status).toBe(503);
-      expect((await response.json()).error).toMatch(/npm run seed/);
+      expect((await response.json()).error).toMatch(/configured database has no profile row/i);
     } finally {
       emptyServer.close();
     }

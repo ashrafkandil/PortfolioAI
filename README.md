@@ -55,11 +55,9 @@ are retained and served live; they are not exported to `seed-data.json`.
 | Write a timestamped backup copy | `npm run db:backup` |
 | Build and run the site locally | `npm run deploy:local` |
 
-`npm run seed` is **non-destructive**: once the database has content it does
-nothing, so it is safe to keep in setup or deploy scripts - it will only ever
-populate a fresh, empty database and never overwrite live data. `seed:force` is
-the only seed command that replaces content; back up first if you need to keep
-the current database state.
+The website never runs either seed command. Its pages and API responses read the
+configured SQLite database directly. Use the seed commands only when you
+explicitly want to populate or reset a database from `seed-data.json`.
 
 **Point the database somewhere durable.** Set `DB_PATH` (see `.env.example`) to a
 single absolute path shared by the server and your SQLite IDE. All tools must

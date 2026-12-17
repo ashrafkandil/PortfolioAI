@@ -353,7 +353,7 @@ export function createAvatarRouter() {
     }
     const data = getSiteData();
     if (!data) {
-      res.status(503).json({ error: 'Database is empty. Run: npm run seed' });
+      res.status(503).json({ error: 'The configured database has no profile row. Check DB_PATH and the database contents.' });
       return;
     }
 

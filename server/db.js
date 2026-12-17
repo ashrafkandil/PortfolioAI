@@ -12,7 +12,7 @@ export const DEFAULT_ENGINEERING_PHILOSOPHY = 'AI engineering is software engine
 // outside the deploy folder - a mounted volume in production, a shared file in
 // development - so a redeploy never replaces it and edits made with an external
 // SQLite tool are picked up on the next request, with no rebuild or reseed.
-const dbPath = process.env.DB_PATH
+export const dbPath = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
   : path.join(__dirname, 'data', 'portfolio.db');
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });

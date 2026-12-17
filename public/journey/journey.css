@@ -15,6 +15,10 @@
 .entry-portfolio{display:inline-block;margin-top:28px}
 .portfolio-button{display:grid;grid-auto-flow:column;align-items:center;min-height:34px;margin-left:12px;padding:0 14px;border:1px solid #394045;border-radius:2px;color:var(--text);font-size:13px;white-space:pre}
 @media(max-width:760px){.portfolio-button{margin-left:5px;padding:0 8px;font-size:10px}.portfolio-button span{display:none}}
+.home-button{display:grid;place-items:center;min-height:34px;margin-left:3px;padding:0 12px;border:1px solid #394045;border-radius:2px;color:var(--text);font-size:12px;text-decoration:none}
+.home-button:hover{border-color:var(--teal);color:var(--teal)}
+@media(max-width:760px){.home-button{min-height:30px;padding:0 7px;font-size:10px}}
+@media(max-width:380px){.portfolio-button{padding:0 6px;font-size:9px}.hire-button{padding:0 6px;font-size:9px}.home-button{padding:0 5px;font-size:9px}}
 @media(max-width:760px){.stage-poster{object-position:35% center}}
 @media(max-height:500px){.entry-wordmark{font-size:min(11vw,70px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

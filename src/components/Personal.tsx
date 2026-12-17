@@ -64,7 +64,7 @@ export default function Personal({ projects, loading, error }: PersonalProps) {
     <section id="personal" className="projects">
       <div className="container">
         <div className="section-heading">
-          <h2 className="section-title">Personal Projects</h2>
+          <h2 className="section-title">Independent Projects</h2>
         </div>
         {loading && <p className="data-status">Loading projects&hellip;</p>}
         {!loading && error && (
@@ -73,7 +73,7 @@ export default function Personal({ projects, loading, error }: PersonalProps) {
           </p>
         )}
         {!loading && !error && projects.length === 0 && (
-          <p className="data-status">No personal projects found in the database.</p>
+          <p className="data-status">No independent projects found in the database.</p>
         )}
         {!loading && !error && projects.length > 0 && (
           <div className="projects-grid">

@@ -58,6 +58,8 @@ export interface Profile {
   tagline: string;
   shortBio: string;
   engineeringPhilosophy: string;
+  sidebarTitle: string;
+  sidebarSubtitle: string;
   image: string;
   avatarImage: string;
   email: string;

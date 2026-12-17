@@ -14,27 +14,12 @@
   <link rel="stylesheet" href="journey.css">
 </head>
 <body>
-  <section class="entry" id="entry" aria-labelledby="entry-title">
-    <div class="entry-content">
-      <h1 class="wordmark entry-wordmark" id="entry-title">ASHRAF<span>/</span>KANDIL</h1>
-      <p class="ingest-label"><span class="record-dot" aria-hidden="true"></span><span id="load-label">LOADING FILM</span></p>
-      <p class="media-online" id="media-online" aria-live="polite">7 CHAPTERS · 54 SECONDS</p>
-      <progress id="load-progress" max="100" value="0" aria-label="Film loading progress"></progress>
-      <div class="load-meta"><span id="load-percent">0%</span><span>00:00:54:00</span></div>
-      <div class="entry-actions">
-        <button class="button button-orange" id="enter-sound" type="button"><span aria-hidden="true">▶</span> ENTER WITH SOUND</button>
-        <button class="button" id="enter-silent" type="button">ENTER SILENT</button>
-      </div>
-      <a class="entry-portfolio" href="/">← Home</a>
-    </div>
-  </section>
-
-  <main class="studio" id="studio" aria-label="The Architect's Journey film player" hidden>
+  <main class="studio" id="studio" aria-label="The Architect's Journey film player">
     <header class="topbar">
-      <button class="wordmark top-brand" id="return-entry" aria-label="Return to the entrance" type="button"><span class="record-dot" aria-hidden="true"></span>ASHRAF<span>/</span>KANDIL</button>
+      <button class="wordmark top-brand" id="return-entry" aria-label="Return to the cold open" type="button"><span class="record-dot" aria-hidden="true"></span>ASHRAF<span>/</span>KANDIL</button>
       <p class="sequence">SEQ_01 · <strong>THE_ARCHITECTS_JOURNEY</strong>_54s.mp4</p>
       <div class="top-actions">
-        <button class="sound-bars" id="sound-toggle" type="button" aria-label="Turn sound on" aria-pressed="false" title="Sound (M)"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+        <button class="sound-bars" id="sound-toggle" type="button" aria-label="Turn sound off" aria-pressed="true" title="Sound (M)"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
         <a class="portfolio-button" href="/portfolio/#/home" aria-label="Explore portfolio"><span>Explore </span>portfolio</a>
         <a class="hire-button" href="/portfolio/#/contact">Let's talk</a>
         <a class="home-button" href="/">Home</a>
@@ -70,7 +55,7 @@
     <footer class="editor" aria-label="Film timeline">
       <div class="transport">
         <div class="transport-main"><button id="play-toggle" class="play-toggle" type="button" aria-label="Play the film">▶</button><output id="time-display" aria-label="Current time">00:00:00:00</output></div>
-        <div class="transport-meta"><span id="transport-scene">SC 00 · COLD OPEN</span><button id="restart" type="button" aria-label="Restart the film" title="Restart">↺</button><button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen (F)">⛶</button></div>
+        <div class="transport-meta"><span id="transport-scene">SC 00 · COLD OPEN</span><button id="restart" type="button" aria-label="Restart the film" title="Restart">↺</button><button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen (F)">⛶</button><button id="mute-toggle" class="transport-mute" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute (M)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="sound-waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/><path class="sound-muted" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button></div>
       </div>
       <div class="tracks">
         <div class="time-ruler" aria-hidden="true"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span><span>00:30</span><span>00:35</span><span>00:40</span><span>00:45</span><span>00:50</span></div>

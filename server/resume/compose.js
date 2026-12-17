@@ -115,7 +115,7 @@ function parseJson(value, fallback) {
 
 function loadProfile(typeId) {
   const profile = db.prepare('SELECT * FROM profile WHERE id = 1').get();
-  if (!profile) throw new Error('profile row is missing; run the seed/import first');
+  if (!profile) throw new Error('Profile row is missing from the configured SQLite database.');
   const resolve = makeResolver(typeId, 'profile');
   const social = db
     .prepare('SELECT platform, icon, url FROM social_links WHERE is_active = 1 ORDER BY sort, id')

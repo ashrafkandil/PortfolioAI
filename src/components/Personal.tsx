@@ -73,7 +73,7 @@ export default function Personal({ projects, loading, error }: PersonalProps) {
           </p>
         )}
         {!loading && !error && projects.length === 0 && (
-          <p className="data-status">No projects found in data.json.</p>
+          <p className="data-status">No personal projects found in the database.</p>
         )}
         {!loading && !error && projects.length > 0 && (
           <div className="projects-grid">

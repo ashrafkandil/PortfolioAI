@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { db, getSiteData, saveMessage } from './db.js';
+import { db, dbPath, getSiteData, saveMessage } from './db.js';
 import { createAvatarRouter } from './avatar.js';
 import { createResumeRouter } from './resume-pdf.js';
 import { createResumeApiRouter } from './resume/api.js';
@@ -17,7 +17,7 @@ app.use(express.json());
 app.get('/api/site-data', (_req, res) => {
   const data = getSiteData();
   if (!data) {
-    res.status(503).json({ error: 'Database is empty. Run: npm run seed' });
+    res.status(503).json({ error: 'The configured database has no profile row. Check DB_PATH and the database contents.' });
     return;
   }
   // The avatar reads each card's narration aloud; build it here so the spoken
@@ -99,7 +99,7 @@ if (await portInUse(port)) {
 }
 
 const server = app.listen(port, () => {
-  console.log(`Portfolio API listening on http://localhost:${port}`);
+  console.log(`Portfolio API listening on http://localhost:${port} (SQLite: ${dbPath})`);
 });
 
 server.on('error', (error) => {

@@ -21,7 +21,7 @@ export default function Experience({ experience, loading, error }: ExperiencePro
           </p>
         )}
         {!loading && !error && experience.length === 0 && (
-          <p className="data-status">No experience found in data.json.</p>
+          <p className="data-status">No experience found in the database.</p>
         )}
         {!loading && !error && experience.length > 0 && (
           <div className="timeline">

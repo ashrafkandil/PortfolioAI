@@ -15,6 +15,8 @@ function makeSiteData(name: string): SiteData {
       tagline: '',
       shortBio: '',
       engineeringPhilosophy: '',
+      sidebarTitle: '',
+      sidebarSubtitle: '',
       image: '',
       avatarImage: '',
       email: '',

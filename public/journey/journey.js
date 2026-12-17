@@ -3,7 +3,6 @@
   const $ = (id) => document.getElementById(id);
   const video = $('journey-video');
   const studio = $('studio');
-  const entry = $('entry');
   const seek = $('seek');
   const chapters = [
     { start: 0, name: 'Foundations', description: 'My foundations are in relational data, Delphi and SQL Server — early client-server systems where dependable software first took shape.', keywords: 'Delphi · SQL Server · Relational data', href: '/portfolio/#/about', link: 'Read the full story' },
@@ -17,20 +16,23 @@
   const chapterButtons = [...document.querySelectorAll('.chapter-timeline button')];
   let started = false;
   let active = -1;
-  let soundEnabled = false;
+  let soundEnabled = true;
   let animation = 0;
   let pendingSeek = null;
-  let entryTrigger = $('enter-silent');
   const total = () => Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 54;
   const timecode = (time) => {
     const frames = Math.floor(Math.max(0, time) * 24);
     return [Math.floor(frames / 86400), Math.floor(frames / 1440) % 60, Math.floor(frames / 24) % 60, frames % 24].map(n => String(n).padStart(2, '0')).join(':');
   };
   function soundState() {
-    video.muted = !soundEnabled;
+    const muted = !soundEnabled;
+    video.muted = muted;
     video.volume = 0.85;
     $('sound-toggle').setAttribute('aria-pressed', String(soundEnabled));
     $('sound-toggle').setAttribute('aria-label', soundEnabled ? 'Turn sound off' : 'Turn sound on');
+    $('mute-toggle').setAttribute('aria-pressed', String(muted));
+    $('mute-toggle').setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+    $('mute-toggle').setAttribute('title', muted ? 'Unmute (M)' : 'Mute (M)');
   }
   function setChapter(index) {
     if (index === active) return;
@@ -91,7 +93,7 @@
   }
   function tick() {
     sync();
-    if (!video.paused && !studio.hidden) animation = requestAnimationFrame(tick);
+    if (!video.paused) animation = requestAnimationFrame(tick);
   }
   function seekTo(value) {
     const time = Math.max(0, Math.min(total(), value));
@@ -100,15 +102,7 @@
     else pendingSeek = time;
     sync();
   }
-  function enter(withSound, trigger) {
-    entryTrigger = trigger;
-    soundEnabled = withSound;
-    soundState();
-    entry.hidden = true;
-    studio.hidden = false;
-    $('film-start').focus({ preventScroll: true });
-  }
-  function returnToEntry() {
+  function returnToColdOpen() {
     video.pause();
     started = false;
     active = -1;
@@ -120,25 +114,16 @@
     $('transport-scene').textContent = 'SC 00 · COLD OPEN';
     chapterButtons.forEach(button => button.removeAttribute('aria-current'));
     sync(); playback();
-    soundEnabled = false;
+    soundEnabled = true;
     soundState();
-    studio.hidden = true;
-    entry.hidden = false;
-    entryTrigger.focus();
+    $('film-start').focus({ preventScroll: true });
   }
-  function loadProgress() {
-    let buffered = 0;
-    for (let i = 0; i < video.buffered.length; i++) buffered += video.buffered.end(i) - video.buffered.start(i);
-    const percent = Math.min(100, Math.round(buffered / total() * 100));
-    $('load-progress').value = percent;
-    $('load-percent').textContent = `${percent}%`;
-    $('load-label').textContent = percent === 100 ? 'READY TO PLAY' : 'LOADING FILM';
-    $('media-online').textContent = `7 CHAPTERS · ${Math.round(total())} SECONDS`;
-  }
-  $('enter-sound').addEventListener('click', event => enter(true, event.currentTarget));
-  $('enter-silent').addEventListener('click', event => enter(false, event.currentTarget));
-  $('return-entry').addEventListener('click', returnToEntry);
+  $('return-entry').addEventListener('click', returnToColdOpen);
   $('sound-toggle').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundState();
+  });
+  $('mute-toggle').addEventListener('click', () => {
     soundEnabled = !soundEnabled;
     soundState();
   });
@@ -157,20 +142,19 @@
   });
   $('stage').addEventListener('click', event => { if (!event.target.closest('a,button')) togglePlay(); });
   document.addEventListener('keydown', event => {
-    if (studio.hidden || event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input,textarea,select,[contenteditable]')) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input,textarea,select,[contenteditable]')) return;
     const key = event.key.toLowerCase();
     if (['arrowleft','arrowright'].includes(key)) {
       event.preventDefault(); video.pause(); seekTo(video.currentTime + (key === 'arrowleft' ? -5 : 5));
     } else if (key === ' ' && !event.target.closest('button,a')) { event.preventDefault(); togglePlay(); }
     else if (key === 'm') { event.preventDefault(); $('sound-toggle').click(); }
     else if (key === 'f') { event.preventDefault(); $('fullscreen').click(); }
-    else if (key === 'escape' && !document.fullscreenElement) returnToEntry();
+    else if (key === 'escape' && !document.fullscreenElement) returnToColdOpen();
   });
   video.addEventListener('loadedmetadata', () => {
     if (pendingSeek !== null) { video.currentTime = pendingSeek; pendingSeek = null; }
-    sync(); loadProgress();
+    sync();
   });
-  ['progress','loadeddata','canplaythrough'].forEach(name => video.addEventListener(name, loadProgress));
   ['timeupdate','seeking','seeked','durationchange'].forEach(name => video.addEventListener(name, sync));
   ['play','pause','ended'].forEach(name => video.addEventListener(name, playback));
   ['playing','canplay'].forEach(name => video.addEventListener(name, () => { $('player-loading').hidden = true; $('player-error').hidden = true; }));
@@ -178,16 +162,9 @@
   video.addEventListener('error', () => {
     $('player-loading').hidden = true;
     $('player-error').hidden = false;
-    $('load-label').textContent = 'FILM UNAVAILABLE';
-    $('media-online').textContent = 'ENTER TO RETRY · OR EXPLORE THE PORTFOLIO';
   });
   $('retry').addEventListener('click', () => { $('player-error').hidden = true; video.load(); play(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
   window.addEventListener('pagehide', () => { video.pause(); });
-  soundState(); sync(); loadProgress();
-  const requestedEntry = new URLSearchParams(location.search).get('enter');
-  if (requestedEntry === 'sound' || requestedEntry === 'silent') {
-    enter(requestedEntry === 'sound', requestedEntry === 'sound' ? $('enter-sound') : $('enter-silent'));
-    history.replaceState(null, '', location.pathname + location.hash);
-  }
+  soundState(); sync();
 })();

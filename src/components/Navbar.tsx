@@ -4,8 +4,9 @@ import type { NavLink } from '../types';
 
 interface NavbarProps {
   siteName: string;
-  /** Same portrait the hero banner shows, rendered as a circle in the bar. */
+  /** Optional portrait retained for layouts that enable it. */
   image?: string;
+  showPortrait?: boolean;
   /** The view currently loaded under the bar. */
   active: ViewId;
   /** Swap the loaded view — the bar never scrolls the page any more. */
@@ -19,12 +20,12 @@ const DEFAULT_LINKS: NavLink[] = [
   { key: 'about', label: 'About' },
   { key: 'experience', label: 'Experience' },
   { key: 'projects', label: 'Projects' },
-  { key: 'personal', label: 'Personal' },
+  { key: 'personal', label: 'My Lab' },
   { key: 'resume', label: 'Resume' },
   { key: 'contact', label: 'Contact' },
 ];
 
-export default function Navbar({ siteName, image, active, onNavigate, navLinks }: NavbarProps) {
+export default function Navbar({ siteName, image, showPortrait = false, active, onNavigate, navLinks }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   /**
@@ -50,10 +51,8 @@ export default function Navbar({ siteName, image, active, onNavigate, navLinks }
               open('home');
             }}
           >
-            {/* The circle is always rendered at its fixed size so the navbar
-                height never jumps while the portrait loads. */}
             <span className="nav-avatar" aria-hidden="true">
-              {image ? <img src={image} alt="" /> : null}
+              {showPortrait && image ? <img src={image} alt="" /> : 'AK'}
             </span>
             <span className="logo-text">{siteName}</span>
           </a>

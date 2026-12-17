@@ -7,6 +7,8 @@ interface HeroProps {
   social: SocialLink[];
   about: About;
   experience: ExperienceItem[];
+  /** Keep the portrait available for layouts that opt into it. */
+  showPortrait?: boolean;
   /** Loads another view into the area under the navbar. */
   onNavigate: (view: ViewId) => void;
 }
@@ -74,7 +76,7 @@ function buildFacts(profile: Profile, about: About, experience: ExperienceItem[]
   return facts;
 }
 
-export default function Hero({ profile, social, about, experience, onNavigate }: HeroProps) {
+export default function Hero({ profile, social, about, experience, showPortrait = false, onNavigate }: HeroProps) {
   const facts = buildFacts(profile, about, experience);
 
   return (
@@ -82,7 +84,20 @@ export default function Hero({ profile, social, about, experience, onNavigate }:
       {/* The dock is a direct child of the section (not of .container) so it can
           sit flush against the left edge of the viewport at full screen height. */}
       <aside className="hero-banner">
-        <img className="hero-image" src={profile.image} alt={`Photo of ${profile.name}`} />
+        {showPortrait ? (
+          <img className="hero-image" src={profile.image} alt={`Photo of ${profile.name}`} />
+        ) : (
+          <header className="hero-brief">
+            <div className="hero-brief-identity">
+              <span className="hero-brief-symbol" aria-hidden="true">
+                <i className="fa-solid fa-layer-group" />
+              </span>
+              <p className="hero-brief-name">{profile.name}</p>
+            </div>
+            {profile.sidebarTitle && <h2 className="hero-brief-title">{profile.sidebarTitle}</h2>}
+            {profile.sidebarSubtitle && <p className="hero-brief-subtitle">{profile.sidebarSubtitle}</p>}
+          </header>
+        )}
         <div className="hero-resume">
           <p className="hero-bio">{profile.shortBio}</p>
           <h2 className="hero-resume-title">At a glance</h2>

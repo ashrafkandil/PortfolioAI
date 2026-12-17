@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS profile (
   role TEXT NOT NULL,
   tagline TEXT NOT NULL DEFAULT '',
   short_bio TEXT NOT NULL DEFAULT '',
+  sidebar_title TEXT NOT NULL DEFAULT '',
+  sidebar_subtitle TEXT NOT NULL DEFAULT '',
   engineering_philosophy TEXT NOT NULL DEFAULT '${DEFAULT_ENGINEERING_PHILOSOPHY}',
   image TEXT NOT NULL DEFAULT '',
   avatar_image TEXT NOT NULL DEFAULT '',
@@ -455,6 +457,8 @@ if (!socialColumns.some((column) => column.name === 'is_active')) {
 const profileColumns = db.prepare('PRAGMA table_info(profile)').all();
 const profileColumnNames = profileColumns.map((c) => c.name);
 const newProfileColumns = [
+  'sidebar_title',
+  'sidebar_subtitle',
   'avatar_image',
   'professional_title',
   'professional_summary',
@@ -641,6 +645,8 @@ function readSiteData() {
       role: profileRow.role,
       tagline: profileRow.tagline,
       shortBio: profileRow.short_bio,
+      sidebarTitle: profileRow.sidebar_title,
+      sidebarSubtitle: profileRow.sidebar_subtitle,
       engineeringPhilosophy: profileRow.engineering_philosophy,
       image: profileRow.image,
       avatarImage: profileRow.avatar_image,

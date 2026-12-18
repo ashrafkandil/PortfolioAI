@@ -96,7 +96,7 @@ export default function App() {
         </p>
       )}
       {/* The only scrollable region: everything below the navbar lives here. */}
-      <main id="main" className="view" ref={viewRef} tabIndex={-1}>
+      <main id="main" className={`view view-${view}`} ref={viewRef} tabIndex={-1}>
         {view === 'home' &&
           (data ? (
             <Hero

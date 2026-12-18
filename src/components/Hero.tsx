@@ -120,6 +120,51 @@ export default function Hero({ profile, social, about, experience, showPortrait 
           </ul>
         </div>
       </aside>
+      <div className="hero-mobile">
+        <div className="hero-mobile-content">
+          <div className="hero-mobile-intro">
+            <div className="hero-mobile-portrait">
+              <img src={profile.image} alt={`Photo of ${profile.name}`} />
+            </div>
+            <div className="hero-mobile-heading">
+              <p className="hero-mobile-eyebrow">Software engineering · Architecture · AI</p>
+              <h1 className="hero-mobile-title">{profile.name}</h1>
+              <p className="hero-mobile-role">{profile.role}</p>
+            </div>
+          </div>
+          <p className="hero-mobile-tagline">{profile.tagline}</p>
+          {experience[0] && (
+            <p className="hero-mobile-current">
+              <i className="fa-solid fa-building" aria-hidden="true" />
+              {experience[0].company.split('|')[0].trim()}
+            </p>
+          )}
+          <div className="hero-mobile-actions">
+            <button type="button" className="btn btn-primary" onClick={() => onNavigate('projects')}>
+              View My Work
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => onNavigate('contact')}>
+              Get In Touch
+            </button>
+          </div>
+          <SocialLinks links={social} className="social-links" />
+          <details className="hero-mobile-details">
+            <summary>About {profile.name.split(' ')[0]} and career highlights</summary>
+            <p className="hero-mobile-bio">{profile.shortBio}</p>
+            <ul className="hero-mobile-facts">
+              {facts.map((fact) => (
+                <li key={fact.label}>
+                  <i className={fact.icon} aria-hidden="true" />
+                  <span>
+                    <strong>{fact.label}:</strong>{' '}
+                    {fact.href ? <a href={fact.href}>{fact.value}</a> : fact.value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      </div>
       <div className="hero-body">
         <div className="container">
           <div className="hero-content">

@@ -461,6 +461,44 @@
     }
 }
 
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+    .avatar-widget {
+        --avatar-launcher-size: 50px;
+        --avatar-gap: 12px;
+        right: max(12px, env(safe-area-inset-right, 0px));
+        bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .avatar-intro-balloon,
+    .avatar-hover-popup {
+        display: none;
+    }
+
+    .avatar-widget.is-intro {
+        animation: none;
+    }
+
+    .avatar-panel {
+        width: min(400px, calc(100vw - 24px));
+        max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        border-radius: 16px;
+    }
+
+    .avatar-icon-btn {
+        width: 42px;
+        height: 42px;
+    }
+
+    .avatar-quick button {
+        min-height: 40px;
+    }
+
+    .avatar-form input {
+        min-height: 44px;
+        font-size: 16px;
+    }
+}
+
 /* Briefly rings the part of the page an answer was about. */
 .avatar-spotlight {
     animation: avatar-spotlight 2.5s ease-out;

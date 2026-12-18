@@ -49,6 +49,27 @@ export default function Experience({ experience, loading, error }: ExperiencePro
                       </div>
                     </div>
                   </div>
+                  <details className="timeline-mobile-card">
+                    <summary>
+                      <span className="timeline-mobile-role">{item.title}</span>
+                      <span className="timeline-mobile-date">{item.period}</span>
+                      <span className="timeline-mobile-company">{item.company}</span>
+                      <span className="timeline-mobile-prompt">Responsibilities and technologies</span>
+                    </summary>
+                    <ul className="duties-list">
+                      {item.duties.map((duty) => (
+                        <li key={duty}>{duty}</li>
+                      ))}
+                    </ul>
+                    <div className="tech-stack">
+                      <h5>Technologies Used:</h5>
+                      <div className="tech-tags">
+                        {item.tech.map((tech) => (
+                          <span key={tech}>{tech}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </details>
                 </div>
               </FadeIn>
             ))}

@@ -36,6 +36,12 @@ function ResumeCard({ resume }: { resume: ResumeTypeSummary }) {
         </a>
       </header>
       <p className="resume-card-description">{resume.description}</p>
+      <div className="resume-mobile-actions">
+        <a className="resume-card-download" href={previewUrl(resume.slug)} target="_blank" rel="noopener noreferrer">
+          <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+          <span>Open PDF</span>
+        </a>
+      </div>
       <div className="resume-card-preview">
         <iframe
           src={previewUrl(resume.slug)}

@@ -182,7 +182,7 @@ body.entrance-mode #root { height: auto; min-height: 100vh; }
   .entrance-copy h1 { font-size: clamp(38px, 5vw, 56px); }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
   .entrance { min-height: 100svh; }
   .entrance-header, .entrance-philosophy { padding-right: 22px; padding-left: 22px; }
   .entrance-header { min-height: 72px; }

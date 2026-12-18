@@ -1,32 +1,76 @@
 import path from 'node:path';
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createClient } from '@libsql/client';
+import seedSource from './seed-data.json' with { type: 'json' };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const seedSource = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-data.json'), 'utf8'));
 
 export const DEFAULT_ENGINEERING_PHILOSOPHY = 'AI engineering is software engineering with powerful existing tools—used to build reliable products that turn intelligence into real-world value.';
 
-// The database is durable runtime data, not code. By default it sits next to the
-// server (gitignored), but setting DB_PATH points it at a persistent location
-// outside the deploy folder - a mounted volume in production, a shared file in
-// development - so a redeploy never replaces it and edits made with an external
-// SQLite tool are picked up on the next request, with no rebuild or reseed.
-export const dbPath = process.env.DB_PATH
-  ? path.resolve(process.env.DB_PATH)
-  : path.join(__dirname, 'data', 'portfolio.db');
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+// Database configuration.
+//
+// Production (Vercel and hosted deployments) uses Turso when TURSO_DATABASE_URL
+// and TURSO_AUTH_TOKEN are set. Local development and tests use a SQLite file:
+// DB_PATH overrides the default server/data/portfolio.db, so tests and
+// maintenance scripts never touch the hosted database by accident.
+//
+// Once configured, the database is the single source of truth. Nothing in the
+// running site falls back to seed-data.json when a query fails or a row is
+// missing; seed-data.json is only used to bootstrap an empty database and for
+// the one-time Journey backfill on databases created before those tables.
+const explicitDbPath = process.env.DB_PATH?.trim();
+const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
+const useTurso = !explicitDbPath && Boolean(tursoUrl);
 
-export const db = new DatabaseSync(dbPath);
+export const dbPath = useTurso
+  ? null
+  : explicitDbPath
+    ? path.resolve(explicitDbPath)
+    : path.join(__dirname, 'data', 'portfolio.db');
+export const databaseLocation = useTurso ? tursoUrl : dbPath;
+export const isRemoteDatabase = useTurso;
 
-db.exec('PRAGMA foreign_keys = ON;');
-// WAL lets reads continue while a single writer holds the database, and
-// busy_timeout makes a blocked writer wait instead of throwing "database is
-// locked" - so the running site and an external editor (or the contact form)
-// can share the same file safely.
-db.exec('PRAGMA journal_mode = WAL;');
-db.exec('PRAGMA busy_timeout = 5000;');
+if (!useTurso) {
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+}
+
+export const db = createClient(
+  useTurso
+    ? { url: tursoUrl, authToken: process.env.TURSO_AUTH_TOKEN?.trim() || undefined }
+    : { url: pathToFileURL(dbPath).href, timeout: 5000 }
+);
+
+function statement(sql, args = []) {
+  return { sql, args };
+}
+
+/** Run one statement and return its full result set. */
+export function execute(sql, args = []) {
+  return db.execute(statement(sql, args));
+}
+
+/** Run one query and return its rows. */
+export async function all(sql, args = []) {
+  const result = await execute(sql, args);
+  return result.rows;
+}
+
+/** Run one query and return the first row (or null). */
+export async function get(sql, args = []) {
+  const rows = await all(sql, args);
+  return rows[0] ?? null;
+}
+
+/** Run a batch of statements in one read transaction. */
+export function batchRead(statements) {
+  return db.batch(statements.map((item) => (typeof item === 'string' ? statement(item) : item)), 'read');
+}
+
+/** Run a batch of statements in one atomic write transaction. */
+export function batchWrite(statements) {
+  return db.batch(statements.map((item) => (typeof item === 'string' ? statement(item) : item)), 'write');
+}
 
 const schemaSql = `
 CREATE TABLE IF NOT EXISTS profile (
@@ -476,255 +520,405 @@ CREATE INDEX IF NOT EXISTS idx_resume_overrides_lookup ON resume_overrides (resu
 CREATE INDEX IF NOT EXISTS idx_resume_visibility_lookup ON resume_visibility (resume_type_id, entity_kind, entity_id);
 `;
 
-db.exec(schemaSql);
-
-// CREATE TABLE IF NOT EXISTS does not add columns to a table that already exists,
-// so databases created before the status flag need it added explicitly.
-const socialColumns = db.prepare('PRAGMA table_info(social_links)').all();
-if (!socialColumns.some((column) => column.name === 'is_active')) {
-  db.exec('ALTER TABLE social_links ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1));');
-}
-
-const profileColumns = db.prepare('PRAGMA table_info(profile)').all();
-const profileColumnNames = profileColumns.map((c) => c.name);
-const newProfileColumns = [
-  'sidebar_title',
-  'sidebar_subtitle',
-  'avatar_image',
-  'professional_title',
-  'professional_summary',
-  'website_url',
-  'contact_title',
-  'contact_intro',
-  'contact_form_title',
-  'contact_form_name_placeholder',
-  'contact_form_email_placeholder',
-  'contact_form_message_placeholder',
-  'contact_form_submit_text',
-  'contact_form_sending_text',
-  'contact_form_success_text',
-  'contact_form_error_text',
-  'contact_form_mailto_success',
-];
-for (const col of newProfileColumns) {
-  if (!profileColumnNames.includes(col)) {
-    db.exec(`ALTER TABLE profile ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
-  }
+function stripSqlComments(sql) {
+  return sql.replace(/--[^\n\r]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
 /**
- * Additive migration helper. `CREATE TABLE IF NOT EXISTS` cannot add columns to
- * an existing table, so new columns are added explicitly. Every definition is
- * defaulted, so existing rows and the website queries keep working unchanged.
+ * Split the schema script into individual statements. Semicolons inside
+ * comments and string literals (the SQL comments contain several) must not
+ * split a statement.
  */
-function ensureColumn(table, name, definition) {
-  const columns = db.prepare(`PRAGMA table_info(${table})`).all();
-  if (!columns.some((column) => column.name === name)) {
-    db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
+function splitSqlStatements(sql) {
+  const statements = [];
+  let current = '';
+  let quote = null;
+  let lineComment = false;
+  let blockComment = false;
+
+  for (let index = 0; index < sql.length; index += 1) {
+    const char = sql[index];
+    const next = sql[index + 1];
+
+    if (lineComment) {
+      current += char;
+      if (char === '\n') lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      current += char;
+      if (char === '*' && next === '/') {
+        current += next;
+        index += 1;
+        blockComment = false;
+      }
+      continue;
+    }
+    if (quote) {
+      current += char;
+      if (char === quote) {
+        if (next === quote) {
+          current += next;
+          index += 1;
+        } else {
+          quote = null;
+        }
+      }
+      continue;
+    }
+    if (char === '-' && next === '-') {
+      current += char + next;
+      index += 1;
+      lineComment = true;
+      continue;
+    }
+    if (char === '/' && next === '*') {
+      current += char + next;
+      index += 1;
+      blockComment = true;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === '`') {
+      current += char;
+      quote = char;
+      continue;
+    }
+    if (char === ';') {
+      const trimmed = current.trim();
+      if (trimmed && stripSqlComments(trimmed).trim()) statements.push(trimmed);
+      current = '';
+      continue;
+    }
+    current += char;
   }
+
+  const tail = current.trim();
+  if (tail && stripSqlComments(tail).trim()) statements.push(tail);
+  return statements;
 }
 
-// Existing profiles receive the initial quote only when the column is added.
-// Later edits, including an empty quote, remain database-owned.
-ensureColumn('profile', 'engineering_philosophy', `TEXT NOT NULL DEFAULT '${DEFAULT_ENGINEERING_PHILOSOPHY}'`);
+const schemaStatements = splitSqlStatements(schemaSql);
 
-// Resume-facing facts kept separate from the website's `company`/`period`
-// display strings. The website continues to read the original columns.
-ensureColumn('experiences', 'company_name', "TEXT NOT NULL DEFAULT ''");
-ensureColumn('experiences', 'location', "TEXT NOT NULL DEFAULT ''");
-ensureColumn('experiences', 'start_date', 'TEXT');
-ensureColumn('experiences', 'end_date', 'TEXT');
-ensureColumn('experiences', 'is_current', 'INTEGER NOT NULL DEFAULT 0 CHECK (is_current IN (0, 1))');
-ensureColumn('experiences', 'contract_note', "TEXT NOT NULL DEFAULT ''");
-ensureColumn('experiences', 'is_active', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))');
-ensureColumn('projects', 'is_active', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))');
-ensureColumn('personal_projects', 'tagline', "TEXT NOT NULL DEFAULT ''");
-ensureColumn('personal_projects', 'is_active', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))');
+/**
+ * Statements that insert a complete Journey snapshot. Exported so seed.js can
+ * run them inside its own reset transaction.
+ */
+export function journeyInsertStatements(journey) {
+  if (!journey) return [];
+  const settings = journey.settings ?? {};
+  const statements = [
+    statement(
+      `INSERT INTO journey_settings (id, title, description, og_title, og_description, theme_color, duration_seconds)
+       VALUES (1, ?, ?, ?, ?, ?, ?)`,
+      [
+        settings.title ?? '',
+        settings.description ?? '',
+        settings.ogTitle ?? '',
+        settings.ogDescription ?? '',
+        settings.themeColor ?? '#090c0e',
+        settings.durationSeconds ?? 54,
+      ]
+    ),
+  ];
 
-// The resume tables were drafted once without the final columns. Fail loudly
-// instead of silently composing against an old shape; the tables are empty in
-// that case, so dropping them is safe (and is what the error message says).
-function requireColumns(table, columns) {
-  const present = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
-  const missing = columns.filter((column) => !present.includes(column));
-  if (missing.length === 0) return;
-  const row = db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get();
-  if (row.count > 0) {
-    throw new Error(
-      `Resume table ${table} is missing columns: ${missing.join(', ')}. ` +
-        'It already contains data; migrate it manually before starting the server.'
+  for (const [key, value] of Object.entries(journey.copy ?? {})) {
+    statements.push(statement('INSERT INTO journey_copy (key, text) VALUES (?, ?)', [key, String(value)]));
+  }
+
+  (journey.chapters ?? []).forEach((chapter, index) => {
+    statements.push(
+      statement(
+        `INSERT INTO journey_chapters
+           (start_seconds, name, timeline_label, description, keywords, link_href, link_label, is_development, sort)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          chapter.start ?? 0,
+          chapter.name ?? '',
+          chapter.timelineLabel ?? chapter.name ?? '',
+          chapter.description ?? '',
+          chapter.keywords ?? '',
+          chapter.href ?? '',
+          chapter.link ?? '',
+          chapter.development ? 1 : 0,
+          index,
+        ]
+      )
     );
-  }
-  db.exec(`DROP TABLE ${table}`);
-  db.exec(schemaSql);
-}
+  });
 
-const hasResumeTables = db
-  .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'resume_types'")
-  .get();
-if (hasResumeTables) {
-  requireColumns('resume_sections', [
-    'kind',
-    'title',
-    'continuation_title',
-    'region',
-    'display_style',
-    'show_heading',
-    'options_json',
-  ]);
-  requireColumns('resume_visibility', ['visible', 'sort']);
-  requireColumns('resume_overrides', ['field', 'text']);
+  return statements;
 }
 
 /**
  * Insert the initial Journey player content. Used by seed.js and by the
  * one-time backfill below for databases created before the journey tables.
  */
-export function insertJourneyContent(journey) {
-  if (!journey) return;
-  const settings = journey.settings ?? {};
-  db.prepare(
-    `INSERT INTO journey_settings (id, title, description, og_title, og_description, theme_color, duration_seconds)
-     VALUES (1, ?, ?, ?, ?, ?, ?)`
-  ).run(
-    settings.title ?? '',
-    settings.description ?? '',
-    settings.ogTitle ?? '',
-    settings.ogDescription ?? '',
-    settings.themeColor ?? '#090c0e',
-    settings.durationSeconds ?? 54
-  );
-
-  const insertCopy = db.prepare('INSERT INTO journey_copy (key, text) VALUES (?, ?)');
-  Object.entries(journey.copy ?? {}).forEach(([key, value]) => insertCopy.run(key, String(value)));
-
-  const insertChapter = db.prepare(
-    `INSERT INTO journey_chapters
-       (start_seconds, name, timeline_label, description, keywords, link_href, link_label, is_development, sort)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  );
-  (journey.chapters ?? []).forEach((chapter, index) => {
-    insertChapter.run(
-      chapter.start ?? 0,
-      chapter.name ?? '',
-      chapter.timelineLabel ?? chapter.name ?? '',
-      chapter.description ?? '',
-      chapter.keywords ?? '',
-      chapter.href ?? '',
-      chapter.link ?? '',
-      chapter.development ? 1 : 0,
-      index
-    );
-  });
+export async function insertJourneyContent(journey) {
+  const statements = journeyInsertStatements(journey);
+  if (statements.length === 0) return;
+  await db.batch(statements, 'write');
 }
 
-// Populated databases created before the journey tables get their initial
-// content once. After that the database owns edits, like every other table.
-const hasProfile = db.prepare('SELECT 1 FROM profile WHERE id = 1').get();
-const hasJourneySettings = db.prepare('SELECT 1 FROM journey_settings WHERE id = 1').get();
-if (hasProfile && !hasJourneySettings && seedSource.journey) {
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    insertJourneyContent(seedSource.journey);
-    db.exec('COMMIT');
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
+async function migrateDatabase() {
+  await db.batch(schemaStatements.map((sql) => statement(sql)), 'write');
+
+  // Read every table shape in one batch: on hosted Turso each round-trip costs
+  // latency on every cold start, and created tables are already current.
+  const results = await batchRead([
+    'PRAGMA table_info(social_links)',
+    'PRAGMA table_info(profile)',
+    'PRAGMA table_info(experiences)',
+    'PRAGMA table_info(projects)',
+    'PRAGMA table_info(personal_projects)',
+    'PRAGMA table_info(resume_sections)',
+    'PRAGMA table_info(resume_visibility)',
+    'PRAGMA table_info(resume_overrides)',
+    'SELECT 1 AS found FROM profile WHERE id = 1',
+    'SELECT 1 AS found FROM journey_settings WHERE id = 1',
+  ]);
+
+  const hasColumn = (index, name) => results[index].rows.some((column) => column.name === name);
+  const alterations = [];
+  const addColumn = (table, name, definition) => {
+    alterations.push(statement(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`));
+  };
+
+  // CREATE TABLE IF NOT EXISTS does not add columns to a table that already
+  // exists, so databases created before these flags/fields need them added.
+  if (!hasColumn(0, 'is_active')) {
+    addColumn('social_links', 'is_active', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))');
+  }
+
+  const newProfileColumns = [
+    'sidebar_title',
+    'sidebar_subtitle',
+    'avatar_image',
+    'professional_title',
+    'professional_summary',
+    'website_url',
+    'contact_title',
+    'contact_intro',
+    'contact_form_title',
+    'contact_form_name_placeholder',
+    'contact_form_email_placeholder',
+    'contact_form_message_placeholder',
+    'contact_form_submit_text',
+    'contact_form_sending_text',
+    'contact_form_success_text',
+    'contact_form_error_text',
+    'contact_form_mailto_success',
+  ];
+  for (const column of newProfileColumns) {
+    if (!hasColumn(1, column)) addColumn('profile', column, "TEXT NOT NULL DEFAULT ''");
+  }
+  // Existing profiles receive the initial quote only when the column is added.
+  // Later edits, including an empty quote, remain database-owned.
+  if (!hasColumn(1, 'engineering_philosophy')) {
+    addColumn(
+      'profile',
+      'engineering_philosophy',
+      `TEXT NOT NULL DEFAULT '${DEFAULT_ENGINEERING_PHILOSOPHY}'`
+    );
+  }
+
+  // Resume-facing facts kept separate from the website's `company`/`period`
+  // display strings. The website continues to read the original columns.
+  const experienceColumns = [
+    ['company_name', "TEXT NOT NULL DEFAULT ''"],
+    ['location', "TEXT NOT NULL DEFAULT ''"],
+    ['start_date', 'TEXT'],
+    ['end_date', 'TEXT'],
+    ['is_current', 'INTEGER NOT NULL DEFAULT 0 CHECK (is_current IN (0, 1))'],
+    ['contract_note', "TEXT NOT NULL DEFAULT ''"],
+    ['is_active', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))'],
+  ];
+  for (const [column, definition] of experienceColumns) {
+    if (!hasColumn(2, column)) addColumn('experiences', column, definition);
+  }
+  if (!hasColumn(3, 'is_active')) {
+    addColumn('projects', 'is_active', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))');
+  }
+  if (!hasColumn(4, 'tagline')) addColumn('personal_projects', 'tagline', "TEXT NOT NULL DEFAULT ''");
+  if (!hasColumn(4, 'is_active')) {
+    addColumn('personal_projects', 'is_active', 'INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))');
+  }
+
+  if (alterations.length > 0) await db.batch(alterations, 'write');
+
+  // The resume tables were drafted once without the final columns. Fail loudly
+  // instead of silently composing against an old shape; the tables are empty in
+  // that case, so dropping them is safe (and is what the error message says).
+  const resumeRequirements = [
+    ['resume_sections', 5, ['kind', 'title', 'continuation_title', 'region', 'display_style', 'show_heading', 'options_json']],
+    ['resume_visibility', 6, ['visible', 'sort']],
+    ['resume_overrides', 7, ['field', 'text']],
+  ];
+  for (const [table, resultIndex, required] of resumeRequirements) {
+    const present = results[resultIndex].rows.map((column) => column.name);
+    const missing = required.filter((column) => !present.includes(column));
+    if (missing.length === 0) continue;
+    const row = await get(`SELECT COUNT(*) AS count FROM ${table}`);
+    if (Number(row?.count ?? 0) > 0) {
+      throw new Error(
+        `Resume table ${table} is missing columns: ${missing.join(', ')}. ` +
+          'It already contains data; migrate it manually before starting the server.'
+      );
+    }
+    await execute(`DROP TABLE ${table}`);
+    await db.batch(schemaStatements.map((sql) => statement(sql)), 'write');
+  }
+
+  // Populated databases created before the journey tables get their initial
+  // content once. After that the database owns edits, like every other table.
+  const hasProfile = Boolean(results[8].rows[0]);
+  const hasJourneySettings = Boolean(results[9].rows[0]);
+  if (hasProfile && !hasJourneySettings && seedSource.journey) {
+    try {
+      await insertJourneyContent(seedSource.journey);
+    } catch (error) {
+      // Two serverless instances can cold-start together; the batch is atomic,
+      // so the loser simply sees the winner's rows already in place.
+      if (!/UNIQUE constraint failed|SQLITE_CONSTRAINT/i.test(String(error?.message ?? error))) {
+        throw error;
+      }
+    }
   }
 }
 
-export function saveMessage({ name, email, message }) {
-  db.prepare('INSERT INTO messages (name, email, message) VALUES (?, ?, ?)').run(name, email, message);
+async function initializeDatabase() {
+  if (!useTurso) {
+    await execute('PRAGMA foreign_keys = ON;');
+    // WAL lets reads continue while a single writer holds the database, and the
+    // client timeout makes a blocked writer wait instead of failing with BUSY.
+    await execute('PRAGMA journal_mode = WAL;');
+  }
+  await migrateDatabase();
 }
 
-function readSiteData() {
-  const profileRow = db.prepare('SELECT * FROM profile WHERE id = 1').get();
+await initializeDatabase();
+
+export async function saveMessage({ name, email, message }) {
+  await execute('INSERT INTO messages (name, email, message) VALUES (?, ?, ?)', [name, email, message]);
+}
+
+function groupBy(rows, key) {
+  const grouped = new Map();
+  for (const row of rows) {
+    const id = row[key];
+    let list = grouped.get(id);
+    if (!list) {
+      list = [];
+      grouped.set(id, list);
+    }
+    list.push(row);
+  }
+  return grouped;
+}
+
+function textList(grouped, id, column) {
+  return (grouped.get(id) ?? []).map((row) => row[column]);
+}
+
+async function readSiteData() {
+  const results = await batchRead([
+    'SELECT * FROM profile WHERE id = 1',
+    'SELECT platform, icon, url FROM social_links WHERE is_active = 1 ORDER BY sort, id',
+    'SELECT text FROM about_bios ORDER BY sort, id',
+    'SELECT id, title FROM skill_categories ORDER BY sort, id',
+    'SELECT category_id, name FROM skills ORDER BY category_id, sort, id',
+    'SELECT * FROM experiences WHERE is_active = 1 ORDER BY sort, id',
+    'SELECT experience_id, text FROM experience_duties ORDER BY experience_id, sort, id',
+    'SELECT experience_id, name FROM experience_tech ORDER BY experience_id, sort, id',
+    'SELECT * FROM projects WHERE is_active = 1 ORDER BY sort, id',
+    'SELECT project_id, text FROM project_features ORDER BY project_id, sort, id',
+    'SELECT project_id, name FROM project_tech ORDER BY project_id, sort, id',
+    'SELECT project_id, label, icon, url FROM project_links ORDER BY project_id, sort, id',
+    `SELECT ep.project_id, e.key, e.title, e.company, e.period
+       FROM experience_projects ep
+       JOIN experiences e ON e.id = ep.experience_id
+      ORDER BY ep.project_id, e.sort, e.id`,
+    'SELECT * FROM personal_projects WHERE is_active = 1 ORDER BY sort, id',
+    'SELECT project_id, text FROM personal_project_features ORDER BY project_id, sort, id',
+    'SELECT project_id, name FROM personal_project_tech ORDER BY project_id, sort, id',
+    'SELECT project_id, label, icon, url FROM personal_project_links ORDER BY project_id, sort, id',
+    'SELECT * FROM site_meta WHERE id = 1',
+    'SELECT key, label FROM nav_links ORDER BY sort, id',
+    'SELECT * FROM avatar_settings WHERE id = 1',
+    'SELECT word, phonetic FROM pronunciations ORDER BY sort, id',
+  ]);
+
+  const rows = results.map((result) => result.rows);
+  const profileRow = rows[0][0];
   if (!profileRow) return null;
 
-  const social = db
-    .prepare('SELECT platform, icon, url FROM social_links WHERE is_active = 1 ORDER BY sort, id')
-    .all()
-    .map((r) => ({ platform: r.platform, icon: r.icon, url: r.url }));
+  const social = rows[1].map((row) => ({ platform: row.platform, icon: row.icon, url: row.url }));
+  const bio = rows[2].map((row) => row.text);
 
-  const bio = db.prepare('SELECT text FROM about_bios ORDER BY sort, id').all().map((r) => r.text);
-
-  const skillCategories = db.prepare('SELECT id, title FROM skill_categories ORDER BY sort, id').all();
-  const skillsStmt = db.prepare('SELECT name FROM skills WHERE category_id = ? ORDER BY sort, id');
-  const skills = skillCategories.map((category) => ({
+  const skillsByCategory = groupBy(rows[4], 'category_id');
+  const skills = rows[3].map((category) => ({
     title: category.title,
-    skills: skillsStmt.all(category.id).map((r) => r.name),
+    skills: textList(skillsByCategory, category.id, 'name'),
   }));
 
-  const experience = db.prepare('SELECT * FROM experiences WHERE is_active = 1 ORDER BY sort, id').all().map((row) => ({
+  const dutiesByExperience = groupBy(rows[6], 'experience_id');
+  const techByExperience = groupBy(rows[7], 'experience_id');
+  const experience = rows[5].map((row) => ({
     id: row.key,
     title: row.title,
     period: row.period,
     company: row.company,
-    duties: db
-      .prepare('SELECT text FROM experience_duties WHERE experience_id = ? ORDER BY sort, id')
-      .all(row.id)
-      .map((r) => r.text),
-    tech: db
-      .prepare('SELECT name FROM experience_tech WHERE experience_id = ? ORDER BY sort, id')
-      .all(row.id)
-      .map((r) => r.name),
+    duties: textList(dutiesByExperience, row.id, 'text'),
+    tech: textList(techByExperience, row.id, 'name'),
   }));
 
-  const projects = db.prepare('SELECT * FROM projects WHERE is_active = 1 ORDER BY sort, id').all().map((row) => ({
+  const featuresByProject = groupBy(rows[9], 'project_id');
+  const techByProject = groupBy(rows[10], 'project_id');
+  const linksByProject = groupBy(rows[11], 'project_id');
+  const experiencesByProject = groupBy(rows[12], 'project_id');
+  const projects = rows[8].map((row) => ({
     id: row.key,
     icon: row.icon,
     title: row.title,
     description: row.description,
-    features: db
-      .prepare('SELECT text FROM project_features WHERE project_id = ? ORDER BY sort, id')
-      .all(row.id)
-      .map((r) => r.text),
-    tech: db
-      .prepare('SELECT name FROM project_tech WHERE project_id = ? ORDER BY sort, id')
-      .all(row.id)
-      .map((r) => r.name),
-    links: db
-      .prepare('SELECT label, icon, url FROM project_links WHERE project_id = ? ORDER BY sort, id')
-      .all(row.id)
-      .map((r) => ({ label: r.label, icon: r.icon, url: r.url })),
+    features: textList(featuresByProject, row.id, 'text'),
+    tech: textList(techByProject, row.id, 'name'),
+    links: (linksByProject.get(row.id) ?? []).map((link) => ({
+      label: link.label,
+      icon: link.icon,
+      url: link.url,
+    })),
     // The experiences this project belongs to, shown in the card's hover balloon.
-    experiences: db
-      .prepare(
-        `SELECT e.key, e.title, e.company, e.period
-           FROM experience_projects ep
-           JOIN experiences e ON e.id = ep.experience_id
-          WHERE ep.project_id = ?
-          ORDER BY e.sort, e.id`
-      )
-      .all(row.id)
-      .map((e) => ({ id: e.key, title: e.title, company: e.company, period: e.period })),
+    experiences: (experiencesByProject.get(row.id) ?? []).map((entry) => ({
+      id: entry.key,
+      title: entry.title,
+      company: entry.company,
+      period: entry.period,
+    })),
   }));
 
-  const personalProjects = db.prepare('SELECT * FROM personal_projects WHERE is_active = 1 ORDER BY sort, id').all().map((row) => ({
+  const personalFeatures = groupBy(rows[14], 'project_id');
+  const personalTech = groupBy(rows[15], 'project_id');
+  const personalLinks = groupBy(rows[16], 'project_id');
+  const personalProjects = rows[13].map((row) => ({
     id: row.key,
     icon: row.icon,
     title: row.title,
     description: row.description,
-    features: db
-      .prepare('SELECT text FROM personal_project_features WHERE project_id = ? ORDER BY sort, id')
-      .all(row.id)
-      .map((r) => r.text),
-    tech: db
-      .prepare('SELECT name FROM personal_project_tech WHERE project_id = ? ORDER BY sort, id')
-      .all(row.id)
-      .map((r) => r.name),
-    links: db
-      .prepare('SELECT label, icon, url FROM personal_project_links WHERE project_id = ? ORDER BY sort, id')
-      .all(row.id)
-      .map((r) => ({ label: r.label, icon: r.icon, url: r.url })),
+    features: textList(personalFeatures, row.id, 'text'),
+    tech: textList(personalTech, row.id, 'name'),
+    links: (personalLinks.get(row.id) ?? []).map((link) => ({
+      label: link.label,
+      icon: link.icon,
+      url: link.url,
+    })),
     // Personal projects are not tied to a job, so the balloon never shows.
     experiences: [],
   }));
 
-  const siteMeta = db.prepare('SELECT * FROM site_meta WHERE id = 1').get();
-  const navLinks = db.prepare('SELECT key, label FROM nav_links ORDER BY sort, id').all().map((r) => ({ key: r.key, label: r.label }));
-  const avatarSettings = db.prepare('SELECT * FROM avatar_settings WHERE id = 1').get();
-  const pronunciations = db.prepare('SELECT word, phonetic FROM pronunciations ORDER BY sort, id').all().map((r) => ({ word: r.word, phonetic: r.phonetic }));
+  const siteMeta = rows[17][0];
+  const navLinks = rows[18].map((row) => ({ key: row.key, label: row.label }));
+  const avatarSettings = rows[19][0];
+  const pronunciations = rows[20].map((row) => ({ word: row.word, phonetic: row.phonetic }));
 
   return {
     profile: {
@@ -759,63 +953,54 @@ function readSiteData() {
     projects,
     personalProjects,
     formEndpoint: profileRow.form_endpoint,
-    siteMeta: siteMeta ? {
-      seoTitle: siteMeta.seo_title,
-      seoDescription: siteMeta.seo_description,
-      ogTitle: siteMeta.og_title,
-      ogDescription: siteMeta.og_description,
-      ogUrl: siteMeta.og_url,
-      themeColor: siteMeta.theme_color,
-    } : null,
+    siteMeta: siteMeta
+      ? {
+          seoTitle: siteMeta.seo_title,
+          seoDescription: siteMeta.seo_description,
+          ogTitle: siteMeta.og_title,
+          ogDescription: siteMeta.og_description,
+          ogUrl: siteMeta.og_url,
+          themeColor: siteMeta.theme_color,
+        }
+      : null,
     navLinks,
-    avatarSettings: avatarSettings ? {
-      image: avatarSettings.image,
-      welcomeMessage: avatarSettings.welcome_message,
-    } : null,
+    avatarSettings: avatarSettings
+      ? {
+          image: avatarSettings.image,
+          welcomeMessage: avatarSettings.welcome_message,
+        }
+      : null,
     pronunciations,
   };
 }
 
-export function getSiteData() {
-  db.exec('BEGIN DEFERRED');
-  try {
-    const data = readSiteData();
-    db.exec('COMMIT');
-    return data;
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
+export async function getSiteData() {
+  return readSiteData();
 }
 
-function readJourneyData() {
-  const settings = db.prepare('SELECT * FROM journey_settings WHERE id = 1').get();
+async function readJourneyData() {
+  const [settingsResult, copyResult, chaptersResult] = await batchRead([
+    'SELECT * FROM journey_settings WHERE id = 1',
+    'SELECT key, text FROM journey_copy ORDER BY key',
+    `SELECT start_seconds, name, timeline_label, description, keywords, link_href, link_label, is_development
+       FROM journey_chapters
+      ORDER BY sort, id`,
+  ]);
+
+  const settings = settingsResult.rows[0];
   if (!settings) return null;
 
-  const copy = Object.fromEntries(
-    db
-      .prepare('SELECT key, text FROM journey_copy ORDER BY key')
-      .all()
-      .map((row) => [row.key, row.text])
-  );
-
-  const chapters = db
-    .prepare(
-      `SELECT start_seconds, name, timeline_label, description, keywords, link_href, link_label, is_development
-         FROM journey_chapters
-        ORDER BY sort, id`
-    )
-    .all()
-    .map((row) => ({
-      start: row.start_seconds,
-      name: row.name,
-      timelineLabel: row.timeline_label,
-      description: row.description,
-      keywords: row.keywords,
-      href: row.link_href,
-      link: row.link_label,
-      development: Boolean(row.is_development),
-    }));
+  const copy = Object.fromEntries(copyResult.rows.map((row) => [row.key, row.text]));
+  const chapters = chaptersResult.rows.map((row) => ({
+    start: row.start_seconds,
+    name: row.name,
+    timelineLabel: row.timeline_label,
+    description: row.description,
+    keywords: row.keywords,
+    href: row.link_href,
+    link: row.link_label,
+    development: Boolean(row.is_development),
+  }));
 
   return {
     meta: {
@@ -831,14 +1016,6 @@ function readJourneyData() {
   };
 }
 
-export function getJourneyData() {
-  db.exec('BEGIN DEFERRED');
-  try {
-    const data = readJourneyData();
-    db.exec('COMMIT');
-    return data;
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
+export async function getJourneyData() {
+  return readJourneyData();
 }

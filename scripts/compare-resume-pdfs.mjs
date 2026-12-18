@@ -13,7 +13,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { diffChars } from 'diff';
-import { db } from '../server/db.js';
 import { composeResume } from '../server/resume/compose.js';
 import { renderResumePdf } from '../server/resume/render.js';
 
@@ -96,7 +95,7 @@ const outPath = outPathArg > -1 ? path.resolve(process.argv[outPathArg + 1]) : n
 const lines = ['# Resume PDF text comparison', '', `Generated ${new Date().toISOString()}`, ''];
 
 for (const [slug, refFile] of Object.entries(refs)) {
-  const ours = await pagesText(await renderResumePdf(composeResume(slug)));
+  const ours = await pagesText(await renderResumePdf(await composeResume(slug)));
   const reference = await pagesText(refFile);
   lines.push(`## ${slug}`, '', `Pages: ours ${ours.length}, reference ${reference.length}`, '');
   const count = Math.min(ours.length, reference.length);
@@ -126,4 +125,3 @@ if (outPath) {
   console.log(`Report written to ${outPath}`);
 }
 console.log(report);
-db.close?.();

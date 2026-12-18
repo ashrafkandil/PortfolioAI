@@ -1,0 +1,12 @@
+.env
+.env.*
+node_modules
+dist
+server/data
+*.db
+*.db.bak
+*.db-shm
+*.db-wal
+*.log
+temp-*
+.claude

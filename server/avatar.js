@@ -351,9 +351,9 @@ export function createAvatarRouter() {
       res.status(400).json({ error: `Questions are limited to ${MAX_QUESTION_LENGTH} characters.` });
       return;
     }
-    const data = getSiteData();
+    const data = await getSiteData();
     if (!data) {
-      res.status(503).json({ error: 'The configured database has no profile row. Check DB_PATH and the database contents.' });
+      res.status(503).json({ error: 'The configured database has no profile row. Check the database connection and contents.' });
       return;
     }
 

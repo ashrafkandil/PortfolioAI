@@ -141,15 +141,15 @@ describe('security posture', () => {
   it('rejects override fields that are not whitelisted (fail loudly)', async () => {
     // Composition throws on unknown fields rather than silently rendering
     // them; the API maps that to a 500 without leaking the database text.
-    const { db } = await import('../db.js');
-    db.prepare(
+    const { execute } = await import('../db.js');
+    await execute(
       "INSERT INTO resume_overrides (entity_kind, entity_id, resume_type_id, field, text) VALUES ('profile', 1, 1, 'secret_note', 'internal only')"
-    ).run();
+    );
     const response = await fetch(`${base}/ats/download`);
     expect(response.status).toBe(500);
     const body = await response.text();
     expect(body).not.toContain('internal only');
-    db.prepare("DELETE FROM resume_overrides WHERE field = 'secret_note'").run();
+    await execute("DELETE FROM resume_overrides WHERE field = 'secret_note'");
     expect((await fetch(`${base}/ats/download`)).status).toBe(200);
   });
 });

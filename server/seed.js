@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { db, DEFAULT_ENGINEERING_PHILOSOPHY } from './db.js';
+import { db, DEFAULT_ENGINEERING_PHILOSOPHY, insertJourneyContent } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const source = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-data.json'), 'utf8'));
@@ -20,7 +20,8 @@ if (force && process.env.ALLOW_DB_WIPE !== '1') {
 }
 
 // Tables ordered child-first so a --force reset respects foreign keys.
-const tables = [
+const journeyTables = ['journey_chapters', 'journey_copy', 'journey_settings'];
+const contentTables = [
   'experience_projects',
   'project_links',
   'project_tech',
@@ -43,11 +44,14 @@ const tables = [
   'site_meta',
   'profile',
 ];
+const tables = [...journeyTables, ...contentTables];
 
 // Serialize against other seed processes and external database writers while
-// checking whether the tables this seed owns already contain data.
+// checking whether the tables this seed owns already contain data. Journey
+// tables are populated by db.js for existing databases too, so they do not
+// decide whether the portfolio content has already been seeded.
 db.exec('BEGIN IMMEDIATE');
-const hasSeedData = tables.some((table) => db.prepare(`SELECT 1 FROM ${table} LIMIT 1`).get());
+const hasSeedData = contentTables.some((table) => db.prepare(`SELECT 1 FROM ${table} LIMIT 1`).get());
 if (hasSeedData && !force) {
   db.exec('ROLLBACK');
   console.log('portfolio.db already has data - leaving it untouched. (Run "npm run seed:force" to reset from seed-data.json.)');
@@ -220,6 +224,12 @@ try {
     project.tech.forEach((tech, j) => insertPersonalTech.run(id, tech, j));
     project.links.forEach((link, j) => insertPersonalLink.run(id, link.label, link.icon, link.url, j));
   });
+
+  // Journey copy lives in its own tables and is fetched by /journey/ on open.
+  if (source.journey) {
+    for (const table of journeyTables) db.exec(`DELETE FROM ${table};`);
+    insertJourneyContent(source.journey);
+  }
 
   db.exec('COMMIT');
 } catch (error) {

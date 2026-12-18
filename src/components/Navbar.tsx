@@ -68,6 +68,9 @@ export default function Navbar({ siteName, image, showPortrait = false, active, 
             <span />
           </button>
           <ul className={`nav-menu${menuOpen ? ' active' : ''}`} id="navMenu">
+            <li>
+              <a href="/" className="nav-link">Home</a>
+            </li>
             {links.map((link) => (
               <li key={link.key}>
                 <a
@@ -81,7 +84,7 @@ export default function Navbar({ siteName, image, showPortrait = false, active, 
                     if (isViewId(link.key)) open(link.key);
                   }}
                 >
-                  {link.label}
+                  {link.key === 'home' && link.label === 'Home' ? 'Overview' : link.label}
                 </a>
               </li>
             ))}

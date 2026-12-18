@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { db, dbPath, getSiteData, saveMessage } from './db.js';
+import { db, dbPath, getJourneyData, getSiteData, saveMessage } from './db.js';
 import { createAvatarRouter } from './avatar.js';
 import { createResumeRouter } from './resume-pdf.js';
 import { createResumeApiRouter } from './resume/api.js';
@@ -28,6 +28,15 @@ app.get('/api/site-data', (_req, res) => {
     narration: projectNarration(project),
   }));
   res.json({ ...data, projects, personalProjects });
+});
+
+app.get('/api/journey', (_req, res) => {
+  const data = getJourneyData();
+  if (!data) {
+    res.status(503).json({ error: 'The configured database has no journey content. Check DB_PATH and run the seed script.' });
+    return;
+  }
+  res.json(data);
 });
 
 app.use('/api/avatar', createAvatarRouter());

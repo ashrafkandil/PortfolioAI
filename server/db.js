@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const seedSource = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-data.json'), 'utf8'));
 
 export const DEFAULT_ENGINEERING_PHILOSOPHY = 'AI engineering is software engineering with powerful existing tools—used to build reliable products that turn intelligence into real-world value.';
 
@@ -207,6 +208,36 @@ CREATE TABLE IF NOT EXISTS personal_project_links (
   label TEXT NOT NULL,
   icon TEXT NOT NULL,
   url TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+
+-- Journey player content. The static /journey page fetches these rows when it
+-- opens, so copy and chapter edits made in the database appear without a build.
+CREATE TABLE IF NOT EXISTS journey_settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  title TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  og_title TEXT NOT NULL DEFAULT '',
+  og_description TEXT NOT NULL DEFAULT '',
+  theme_color TEXT NOT NULL DEFAULT '#090c0e',
+  duration_seconds REAL NOT NULL DEFAULT 54
+);
+
+CREATE TABLE IF NOT EXISTS journey_copy (
+  key TEXT PRIMARY KEY,
+  text TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS journey_chapters (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  start_seconds REAL NOT NULL,
+  name TEXT NOT NULL,
+  timeline_label TEXT NOT NULL,
+  description TEXT NOT NULL,
+  keywords TEXT NOT NULL,
+  link_href TEXT NOT NULL,
+  link_label TEXT NOT NULL,
+  is_development INTEGER NOT NULL DEFAULT 0 CHECK (is_development IN (0, 1)),
   sort INTEGER NOT NULL DEFAULT 0
 );
 
@@ -545,6 +576,63 @@ if (hasResumeTables) {
   requireColumns('resume_overrides', ['field', 'text']);
 }
 
+/**
+ * Insert the initial Journey player content. Used by seed.js and by the
+ * one-time backfill below for databases created before the journey tables.
+ */
+export function insertJourneyContent(journey) {
+  if (!journey) return;
+  const settings = journey.settings ?? {};
+  db.prepare(
+    `INSERT INTO journey_settings (id, title, description, og_title, og_description, theme_color, duration_seconds)
+     VALUES (1, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    settings.title ?? '',
+    settings.description ?? '',
+    settings.ogTitle ?? '',
+    settings.ogDescription ?? '',
+    settings.themeColor ?? '#090c0e',
+    settings.durationSeconds ?? 54
+  );
+
+  const insertCopy = db.prepare('INSERT INTO journey_copy (key, text) VALUES (?, ?)');
+  Object.entries(journey.copy ?? {}).forEach(([key, value]) => insertCopy.run(key, String(value)));
+
+  const insertChapter = db.prepare(
+    `INSERT INTO journey_chapters
+       (start_seconds, name, timeline_label, description, keywords, link_href, link_label, is_development, sort)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  (journey.chapters ?? []).forEach((chapter, index) => {
+    insertChapter.run(
+      chapter.start ?? 0,
+      chapter.name ?? '',
+      chapter.timelineLabel ?? chapter.name ?? '',
+      chapter.description ?? '',
+      chapter.keywords ?? '',
+      chapter.href ?? '',
+      chapter.link ?? '',
+      chapter.development ? 1 : 0,
+      index
+    );
+  });
+}
+
+// Populated databases created before the journey tables get their initial
+// content once. After that the database owns edits, like every other table.
+const hasProfile = db.prepare('SELECT 1 FROM profile WHERE id = 1').get();
+const hasJourneySettings = db.prepare('SELECT 1 FROM journey_settings WHERE id = 1').get();
+if (hasProfile && !hasJourneySettings && seedSource.journey) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    insertJourneyContent(seedSource.journey);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
 export function saveMessage({ name, email, message }) {
   db.prepare('INSERT INTO messages (name, email, message) VALUES (?, ?, ?)').run(name, email, message);
 }
@@ -692,6 +780,61 @@ export function getSiteData() {
   db.exec('BEGIN DEFERRED');
   try {
     const data = readSiteData();
+    db.exec('COMMIT');
+    return data;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+function readJourneyData() {
+  const settings = db.prepare('SELECT * FROM journey_settings WHERE id = 1').get();
+  if (!settings) return null;
+
+  const copy = Object.fromEntries(
+    db
+      .prepare('SELECT key, text FROM journey_copy ORDER BY key')
+      .all()
+      .map((row) => [row.key, row.text])
+  );
+
+  const chapters = db
+    .prepare(
+      `SELECT start_seconds, name, timeline_label, description, keywords, link_href, link_label, is_development
+         FROM journey_chapters
+        ORDER BY sort, id`
+    )
+    .all()
+    .map((row) => ({
+      start: row.start_seconds,
+      name: row.name,
+      timelineLabel: row.timeline_label,
+      description: row.description,
+      keywords: row.keywords,
+      href: row.link_href,
+      link: row.link_label,
+      development: Boolean(row.is_development),
+    }));
+
+  return {
+    meta: {
+      title: settings.title,
+      description: settings.description,
+      ogTitle: settings.og_title,
+      ogDescription: settings.og_description,
+      themeColor: settings.theme_color,
+      durationSeconds: settings.duration_seconds,
+    },
+    copy,
+    chapters,
+  };
+}
+
+export function getJourneyData() {
+  db.exec('BEGIN DEFERRED');
+  try {
+    const data = readJourneyData();
     db.exec('COMMIT');
     return data;
   } catch (error) {

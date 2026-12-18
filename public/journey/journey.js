@@ -4,69 +4,175 @@
   const video = $('journey-video');
   const studio = $('studio');
   const seek = $('seek');
-  const chapters = [
-    { start: 0, name: 'Foundations', description: 'My foundations are in relational data, Delphi and SQL Server — early client-server systems where dependable software first took shape.', keywords: 'Delphi · SQL Server · Relational data', href: '/portfolio/#/about', link: 'Read the full story' },
-    { start: 7.7, name: 'Engineering at Scale', description: 'I build enterprise platforms in C# and .NET — long-lived systems where reliability, integration and maintainability matter most.', keywords: 'C# · .NET · Integration · Architecture', href: '/portfolio/#/experience', link: 'See the enterprise record' },
-    { start: 15.4, name: 'Inside Capital Markets', description: "From Citi’s FUSION futures platform to RBC Capital Markets commodity-data systems, I work where accuracy is non-negotiable.", keywords: 'Futures · Clearing · Commodity data · Risk', href: '/portfolio/#/projects', link: 'Explore capital-markets platforms' },
-    { start: 23.1, name: 'The Architect', description: 'I refactor legacy systems, shape architecture and mentor engineers — helping complex platforms stay understandable and keep evolving.', keywords: 'Modernization · Architecture · Mentorship', href: '/portfolio/#/about', link: 'See how I work' },
-    { start: 30.8, name: 'The AI Evolution', description: 'Building on 30+ years of systems thinking, I create retrieval-grounded assistants, agents and orchestration that connect models to real data.', keywords: 'RAG · Agents · Orchestration · Applied AI', href: '/portfolio/#/personal', link: 'See applied AI work' },
-    { start: 38.5, name: 'Building the Future', description: 'I’m building IntelliKnowledge for evidence-grounded document Q&A with citations, MarketMind AI for commodity market intelligence, and IntelliQuery for governed natural-language database analytics.', keywords: 'IntelliKnowledge · MarketMind AI · IntelliQuery', href: 'https://github.com/ashrafkandil?tab=repositories', link: 'View these projects on GitHub', development: true },
-    { start: 46.2, name: 'The Next Chapter', description: 'I’m open to conversations about AI engineering, platform architecture and intelligent products. Let’s talk about what comes next.', keywords: 'Resume · Projects · Contact', href: '/portfolio/#/resume', link: 'View resume' },
-  ];
-  const chapterButtons = [...document.querySelectorAll('.chapter-timeline button')];
+  let chapters = [];
+  let chapterButtons = [];
+  let copy = {};
+  let durationSeconds = 54;
+  let initialized = false;
   let started = false;
   let active = -1;
   let soundEnabled = true;
   let animation = 0;
   let pendingSeek = null;
-  const total = () => Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 54;
+
+  const copyText = (key, fallback = '') => copy[key] ?? fallback;
+  const template = (value, values) =>
+    String(value ?? '').replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
+  const total = () => (Number.isFinite(video.duration) && video.duration > 0 ? video.duration : durationSeconds);
   const timecode = (time) => {
     const frames = Math.floor(Math.max(0, time) * 24);
-    return [Math.floor(frames / 86400), Math.floor(frames / 1440) % 60, Math.floor(frames / 24) % 60, frames % 24].map(n => String(n).padStart(2, '0')).join(':');
+    return [Math.floor(frames / 86400), Math.floor(frames / 1440) % 60, Math.floor(frames / 24) % 60, frames % 24]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':');
   };
+
+  function applyCopy() {
+    document.querySelectorAll('[data-journey-copy]').forEach((element) => {
+      const value = copy[element.dataset.journeyCopy];
+      if (value !== undefined) element.textContent = value;
+    });
+    document.querySelectorAll('[data-journey-label]').forEach((element) => {
+      const value = copy[element.dataset.journeyLabel];
+      if (value !== undefined) element.setAttribute('aria-label', value);
+    });
+    document.querySelectorAll('[data-journey-title]').forEach((element) => {
+      const value = copy[element.dataset.journeyTitle];
+      if (value !== undefined) element.setAttribute('title', value);
+    });
+    document.querySelectorAll('[data-journey-alt]').forEach((element) => {
+      const value = copy[element.dataset.journeyAlt];
+      if (value !== undefined) element.setAttribute('alt', value);
+    });
+  }
+
+  function applyMeta(meta) {
+    if (!meta) return;
+    if (meta.title) document.title = meta.title;
+    const set = (selector, value) => {
+      if (value === undefined || value === null) return;
+      const element = document.querySelector(selector);
+      if (element) element.setAttribute('content', value);
+    };
+    set('meta[name="description"]', meta.description);
+    set('meta[property="og:title"]', meta.ogTitle);
+    set('meta[property="og:description"]', meta.ogDescription);
+    set('meta[name="theme-color"]', meta.themeColor);
+  }
+
+  function renderTimeRuler() {
+    const ruler = $('time-ruler');
+    ruler.replaceChildren();
+    const last = Math.max(0, Math.floor(durationSeconds / 5) * 5);
+    for (let seconds = 0; seconds <= last; seconds += 5) {
+      const mark = document.createElement('span');
+      mark.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+      ruler.append(mark);
+    }
+  }
+
+  function renderChapters() {
+    const timeline = $('chapter-timeline');
+    const titleTrack = $('title-track');
+    timeline.replaceChildren();
+    titleTrack.replaceChildren();
+    chapters.forEach((chapter, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.index = String(index);
+      button.textContent = chapter.timelineLabel;
+      button.title = chapter.name + (chapter.development ? copyText('chapter.timelineTitleSuffix') : '');
+      button.setAttribute(
+        'aria-label',
+        template(copyText('chapter.ariaTemplate'), { number: index + 1, name: chapter.name })
+      );
+      button.addEventListener('click', () => seekTo(Number(chapter.start) + 0.01));
+      timeline.append(button);
+
+      const marker = document.createElement('span');
+      marker.textContent = copyText('transport.titleTrack');
+      titleTrack.append(marker);
+    });
+    chapterButtons = [...timeline.querySelectorAll('button')];
+  }
+
+  function fullscreenState() {
+    $('fullscreen').setAttribute(
+      'aria-label',
+      document.fullscreenElement
+        ? copyText('transport.exitFullscreenLabel')
+        : copyText('transport.fullscreenLabel')
+    );
+  }
+
   function soundState() {
     const muted = !soundEnabled;
     video.muted = muted;
     video.volume = 0.85;
     $('sound-toggle').setAttribute('aria-pressed', String(soundEnabled));
-    $('sound-toggle').setAttribute('aria-label', soundEnabled ? 'Turn sound off' : 'Turn sound on');
+    $('sound-toggle').setAttribute(
+      'aria-label',
+      soundEnabled ? copyText('transport.soundOnLabel') : copyText('transport.soundOffLabel')
+    );
     $('mute-toggle').setAttribute('aria-pressed', String(muted));
-    $('mute-toggle').setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
-    $('mute-toggle').setAttribute('title', muted ? 'Unmute (M)' : 'Mute (M)');
+    $('mute-toggle').setAttribute(
+      'aria-label',
+      muted ? copyText('transport.unmuteLabel') : copyText('transport.muteLabel')
+    );
+    $('mute-toggle').setAttribute(
+      'title',
+      muted ? copyText('transport.unmuteTitle') : copyText('transport.muteTitle')
+    );
   }
+
   function setChapter(index) {
     if (index === active) return;
     active = index;
     const chapter = chapters[index];
+    if (!chapter) return;
     const number = String(index + 1).padStart(2, '0');
-    $('chapter-number').textContent = `SC ${number} · ${chapter.name.toUpperCase()}`;
+    const name = String(chapter.name ?? '').toUpperCase();
+    $('chapter-number').textContent = template(copyText('transport.sceneTemplate'), { number, name });
     $('chapter-title').textContent = chapter.name;
     $('chapter-description').textContent = chapter.description;
     $('chapter-keywords').textContent = chapter.keywords;
     $('chapter-development').hidden = !chapter.development;
     $('chapter-link').href = chapter.href;
-    $('chapter-link').textContent = chapter.link + ' ↗';
-    $('chapter-live').textContent = `Chapter ${number} of 7: ${chapter.name}`;
-    $('transport-scene').textContent = `SC ${number} · ${chapter.name.toUpperCase()}`;
+    $('chapter-link').textContent = chapter.link + copyText('chapter.linkSuffix');
+    $('chapter-live').textContent = template(copyText('chapter.liveTemplate'), {
+      number,
+      total: chapters.length,
+      name: chapter.name,
+    });
+    $('transport-scene').textContent = template(copyText('transport.sceneTemplate'), { number, name });
     chapterButtons.forEach((button, i) => {
       if (i === index) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
     });
   }
+
   function sync() {
     const duration = total();
     const now = pendingSeek ?? Math.min(video.currentTime || 0, duration);
     seek.max = String(duration);
     seek.value = String(now);
-    seek.setAttribute('aria-valuetext', `${Math.floor(now)} seconds of ${Math.round(duration)} seconds`);
+    seek.setAttribute(
+      'aria-valuetext',
+      template(copyText('transport.seekValueTemplate'), {
+        seconds: Math.floor(now),
+        total: Math.round(duration),
+      })
+    );
     $('time-display').textContent = timecode(now);
-    $('playhead').style.setProperty('--progress', `${Math.min(100, now / duration * 100)}%`);
+    $('playhead').style.setProperty('--progress', `${Math.min(100, (now / duration) * 100)}%`);
     if (started) {
       let index = 0;
-      chapters.forEach((chapter, i) => { if (now >= chapter.start) index = i; });
+      chapters.forEach((chapter, i) => {
+        if (now >= Number(chapter.start)) index = i;
+      });
       setChapter(index);
     }
   }
+
   function showFilm() {
     started = true;
     studio.classList.add('film-started');
@@ -74,27 +180,40 @@
     $('chapter-copy').hidden = false;
     sync();
   }
+
   function play() {
     showFilm();
     if (video.ended) video.currentTime = 0;
-    video.play().catch(() => { $('player-loading').hidden = true; playback(); });
+    video.play().catch(() => {
+      $('player-loading').hidden = true;
+      playback();
+    });
   }
+
   function togglePlay() {
     if (video.paused) play();
     else video.pause();
   }
+
   function playback() {
     const playing = !video.paused && !video.ended;
     studio.classList.toggle('is-playing', playing);
-    $('play-toggle').textContent = playing ? 'Ⅱ' : '▶';
-    $('play-toggle').setAttribute('aria-label', playing ? 'Pause the film' : 'Play the film');
+    $('play-toggle').textContent = playing
+      ? copyText('transport.pauseGlyph')
+      : copyText('transport.playGlyph');
+    $('play-toggle').setAttribute(
+      'aria-label',
+      playing ? copyText('transport.pauseLabel') : copyText('transport.playLabel')
+    );
     cancelAnimationFrame(animation);
     if (playing) animation = requestAnimationFrame(tick);
   }
+
   function tick() {
     sync();
     if (!video.paused) animation = requestAnimationFrame(tick);
   }
+
   function seekTo(value) {
     const time = Math.max(0, Math.min(total(), value));
     showFilm();
@@ -102,6 +221,7 @@
     else pendingSeek = time;
     sync();
   }
+
   function returnToColdOpen() {
     video.pause();
     started = false;
@@ -111,60 +231,133 @@
     studio.classList.remove('film-started');
     $('opening-copy').hidden = false;
     $('chapter-copy').hidden = true;
-    $('transport-scene').textContent = 'SC 00 · COLD OPEN';
-    chapterButtons.forEach(button => button.removeAttribute('aria-current'));
-    sync(); playback();
+    $('transport-scene').textContent = copyText('transport.coldOpenScene');
+    chapterButtons.forEach((button) => button.removeAttribute('aria-current'));
+    sync();
+    playback();
     soundEnabled = true;
     soundState();
     $('film-start').focus({ preventScroll: true });
   }
-  $('return-entry').addEventListener('click', returnToColdOpen);
-  $('sound-toggle').addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
+
+  function bindControls() {
+    $('return-entry').addEventListener('click', returnToColdOpen);
+    $('sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundState();
+    });
+    $('mute-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundState();
+    });
+    $('film-start').addEventListener('click', () => {
+      play();
+      $('play-toggle').focus();
+    });
+    $('play-toggle').addEventListener('click', togglePlay);
+    $('restart').addEventListener('click', () => {
+      seekTo(0);
+      play();
+    });
+    $('fullscreen').addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else studio.requestFullscreen?.().catch(() => {});
+    });
+    document.addEventListener('fullscreenchange', fullscreenState);
+    seek.addEventListener('input', () => seekTo(Number(seek.value)));
+    $('stage').addEventListener('click', (event) => {
+      if (!event.target.closest('a,button')) togglePlay();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.target.matches('input,textarea,select,[contenteditable]')
+      ) return;
+      const key = event.key.toLowerCase();
+      if (['arrowleft', 'arrowright'].includes(key)) {
+        event.preventDefault();
+        video.pause();
+        seekTo(video.currentTime + (key === 'arrowleft' ? -5 : 5));
+      } else if (key === ' ' && !event.target.closest('button,a')) {
+        event.preventDefault();
+        togglePlay();
+      } else if (key === 'm') {
+        event.preventDefault();
+        $('sound-toggle').click();
+      } else if (key === 'f') {
+        event.preventDefault();
+        $('fullscreen').click();
+      } else if (key === 'escape' && !document.fullscreenElement) {
+        returnToColdOpen();
+      }
+    });
+    video.addEventListener('loadedmetadata', () => {
+      if (pendingSeek !== null) {
+        video.currentTime = pendingSeek;
+        pendingSeek = null;
+      }
+      sync();
+    });
+    ['timeupdate', 'seeking', 'seeked', 'durationchange'].forEach((name) => video.addEventListener(name, sync));
+    ['play', 'pause', 'ended'].forEach((name) => video.addEventListener(name, playback));
+    ['playing', 'canplay'].forEach((name) =>
+      video.addEventListener(name, () => {
+        $('player-loading').hidden = true;
+        $('player-error').hidden = true;
+      })
+    );
+    video.addEventListener('waiting', () => {
+      if (!video.paused) $('player-loading').hidden = false;
+    });
+    video.addEventListener('error', () => {
+      $('player-loading').hidden = true;
+      $('player-error').hidden = false;
+    });
+  }
+
+  function init(data) {
+    chapters = Array.isArray(data.chapters) ? data.chapters : [];
+    copy = data.copy ?? {};
+    const seconds = Number(data.meta?.durationSeconds);
+    durationSeconds = Number.isFinite(seconds) && seconds > 0 ? seconds : 54;
+    applyMeta(data.meta);
+    applyCopy();
+    renderTimeRuler();
+    renderChapters();
+    fullscreenState();
     soundState();
-  });
-  $('mute-toggle').addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    soundState();
-  });
-  $('film-start').addEventListener('click', () => { play(); $('play-toggle').focus(); });
-  $('play-toggle').addEventListener('click', togglePlay);
-  $('restart').addEventListener('click', () => { seekTo(0); play(); });
-  $('fullscreen').addEventListener('click', () => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else studio.requestFullscreen?.().catch(() => {});
-  });
-  document.addEventListener('fullscreenchange', () => $('fullscreen').setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen'));
-  seek.addEventListener('input', () => seekTo(Number(seek.value)));
-  chapterButtons.forEach((button, i) => {
-    button.setAttribute('aria-label', `Chapter ${i + 1}: ${chapters[i].name}`);
-    button.addEventListener('click', () => { seekTo(chapters[i].start + 0.01); });
-  });
-  $('stage').addEventListener('click', event => { if (!event.target.closest('a,button')) togglePlay(); });
-  document.addEventListener('keydown', event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input,textarea,select,[contenteditable]')) return;
-    const key = event.key.toLowerCase();
-    if (['arrowleft','arrowright'].includes(key)) {
-      event.preventDefault(); video.pause(); seekTo(video.currentTime + (key === 'arrowleft' ? -5 : 5));
-    } else if (key === ' ' && !event.target.closest('button,a')) { event.preventDefault(); togglePlay(); }
-    else if (key === 'm') { event.preventDefault(); $('sound-toggle').click(); }
-    else if (key === 'f') { event.preventDefault(); $('fullscreen').click(); }
-    else if (key === 'escape' && !document.fullscreenElement) returnToColdOpen();
-  });
-  video.addEventListener('loadedmetadata', () => {
-    if (pendingSeek !== null) { video.currentTime = pendingSeek; pendingSeek = null; }
+    $('transport-scene').textContent = copyText('transport.coldOpenScene');
+    bindControls();
+    initialized = true;
+    studio.removeAttribute('aria-busy');
+    playback();
     sync();
+  }
+
+  async function boot() {
+    try {
+      const response = await fetch('/api/journey', { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(`Journey content request failed (${response.status})`);
+      init(await response.json());
+    } catch (error) {
+      studio.removeAttribute('aria-busy');
+      $('player-error-title').textContent = 'Journey content could not load.';
+      $('player-error').hidden = false;
+      console.error(error);
+    }
+  }
+
+  $('retry').addEventListener('click', () => {
+    $('player-error').hidden = true;
+    if (!initialized) {
+      boot();
+      return;
+    }
+    video.load();
+    play();
   });
-  ['timeupdate','seeking','seeked','durationchange'].forEach(name => video.addEventListener(name, sync));
-  ['play','pause','ended'].forEach(name => video.addEventListener(name, playback));
-  ['playing','canplay'].forEach(name => video.addEventListener(name, () => { $('player-loading').hidden = true; $('player-error').hidden = true; }));
-  video.addEventListener('waiting', () => { if (!video.paused) $('player-loading').hidden = false; });
-  video.addEventListener('error', () => {
-    $('player-loading').hidden = true;
-    $('player-error').hidden = false;
-  });
-  $('retry').addEventListener('click', () => { $('player-error').hidden = true; video.load(); play(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
-  window.addEventListener('pagehide', () => { video.pause(); });
-  soundState(); sync();
+
+  boot();
 })();

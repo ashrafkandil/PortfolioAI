@@ -83,4 +83,40 @@ describe('database seeding', () => {
       ]).trim()
     ).toBe('External IDE Edit');
   });
+
+  it('seeds journey tables, backfills older databases and preserves database edits', () => {
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolioai-journey-test-'));
+    const env = { ...process.env, DB_PATH: path.join(tempDir, 'portfolio.db') };
+    const run = (args) =>
+      execFileSync(process.execPath, args, {
+        cwd: repositoryRoot,
+        env,
+        encoding: 'utf8',
+      });
+    const script = (code) => run(['--input-type=module', '-e', code]);
+    const readJourney = () =>
+      JSON.parse(
+        script(
+          "import { getJourneyData } from './server/db.js'; console.log(JSON.stringify(getJourneyData()));"
+        )
+      );
+
+    expect(run(['server/seed.js'])).toContain('Seeded portfolio.db');
+    const seeded = readJourney();
+    expect(seeded.chapters).toHaveLength(7);
+    expect(seeded.chapters[5].development).toBe(true);
+    expect(seeded.copy['opening.playLabel']).toBe('▶ PLAY FILM');
+
+    // Simulate a database created before the journey tables existed.
+    script(
+      "import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(process.env.DB_PATH); db.exec('DROP TABLE journey_chapters; DROP TABLE journey_copy; DROP TABLE journey_settings;'); db.close();"
+    );
+    expect(readJourney().chapters).toHaveLength(7);
+
+    script(
+      "import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(process.env.DB_PATH); db.prepare(\"UPDATE journey_copy SET text = ? WHERE key = 'opening.playLabel'\").run('▶ WATCH THE FILM'); db.close();"
+    );
+    expect(run(['server/seed.js'])).toContain('leaving it untouched');
+    expect(readJourney().copy['opening.playLabel']).toBe('▶ WATCH THE FILM');
+  });
 });

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createClient } from '@libsql/client';
+import { createClient as createWebClient } from '@libsql/client/web';
 import seedSource from './seed-data.json' with { type: 'json' };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -32,14 +32,26 @@ export const databaseLocation = useTurso ? tursoUrl : dbPath;
 export const isRemoteDatabase = useTurso;
 
 if (!useTurso) {
+  if (process.env.VERCEL === '1' && !explicitDbPath) {
+    throw new Error(
+      'TURSO_DATABASE_URL is not set. Vercel Functions cannot use a local SQLite file; ' +
+        'set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in the Vercel project environment variables.'
+    );
+  }
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 }
 
-export const db = createClient(
-  useTurso
-    ? { url: tursoUrl, authToken: process.env.TURSO_AUTH_TOKEN?.trim() || undefined }
-    : { url: pathToFileURL(dbPath).href, timeout: 5000 }
-);
+// Hosted Turso uses the fetch-only `/web` client: it has no native binary that
+// Vercel's file tracer would miss. Local file databases use the Node client,
+// imported only in that mode so Vercel never loads the native `libsql` module.
+const localClient = useTurso ? null : await import('@libsql/client');
+
+export const db = useTurso
+  ? createWebClient({
+      url: tursoUrl,
+      authToken: process.env.TURSO_AUTH_TOKEN?.trim() || undefined,
+    })
+  : localClient.createClient({ url: pathToFileURL(dbPath).href, timeout: 5000 });
 
 function statement(sql, args = []) {
   return { sql, args };

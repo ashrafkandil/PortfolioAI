@@ -22,15 +22,18 @@ falls back to `seed-data.json` or hardcoded content when a query fails or a row
 is missing. `seed-data.json` only bootstraps an empty database (and performs the
 one-time Journey backfill for older databases).
 
-`server/db.js` uses `@libsql/client` and selects its target in this order:
+`server/db.js` selects its target in this order:
 
 1. `DB_PATH` - a local SQLite file (tests, offline development, maintenance).
 2. `TURSO_DATABASE_URL` (with `TURSO_AUTH_TOKEN`) - hosted Turso/libSQL.
 3. Default local file `server/data/portfolio.db`.
 
 Turso is the production database because Vercel Functions have an ephemeral
-filesystem and cannot keep writes in a local SQLite file. Local tests set
-`DB_PATH` to a temporary file, so they never touch the hosted database.
+filesystem and cannot keep writes in a local SQLite file. Hosted Turso uses the
+fetch-only `@libsql/client/web` client so Vercel Functions do not need the
+native `libsql` binary, which Vercel's file tracer cannot bundle. Local
+`file:` databases continue to use the Node client. Local tests set `DB_PATH` to
+a temporary file, so they never touch the hosted database.
 
 To copy an existing local SQLite database (including edits and all resume
 tables) into an empty Turso database:

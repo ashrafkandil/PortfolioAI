@@ -68,8 +68,12 @@ export function createResumeApiRouter({ compose, render } = {}) {
   const router = express.Router();
   const limit = rateLimiter();
 
-  router.get('/', (_req, res) => {
-    res.json({ resumes: listResumeTypes() });
+  router.get('/', async (_req, res, next) => {
+    try {
+      res.json({ resumes: await listResumeTypes() });
+    } catch (error) {
+      next(error);
+    }
   });
 
   router.get('/:type/preview', limit, (req, res, next) => {

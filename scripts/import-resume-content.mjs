@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Import the resume content manifest into portfolio.db.
+ * Import the resume content manifest into the configured database (Turso when
+ * TURSO_DATABASE_URL is set, otherwise the local SQLite file).
  *
  * The database is the source of truth once imported: this script inserts rows
  * that are missing and fills resume-facing columns that are still empty. It
@@ -12,7 +13,7 @@
  *   node scripts/import-resume-content.mjs --apply --update
  *
  * DB_PATH is honoured (see server/db.js), so a temporary database can be used
- * in tests without touching server/data/portfolio.db.
+ * in tests without touching the live database.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -90,26 +91,40 @@ function overrideField(kind, field) {
   return FIELD_NAMES[kind]?.[field] ?? field;
 }
 
-function findId(table, key) {
-  return db.prepare(`SELECT id FROM ${table} WHERE key = ?`).get(key)?.id ?? null;
+const updatedAtTables = new Map();
+
+async function hasUpdatedAt(tx, table) {
+  if (!updatedAtTables.has(table)) {
+    const columns = (await tx.execute(`PRAGMA table_info(${table})`)).rows;
+    updatedAtTables.set(table, columns.some((column) => column.name === 'updated_at'));
+  }
+  return updatedAtTables.get(table);
+}
+
+async function txGet(tx, sql, args = []) {
+  return (await tx.execute({ sql, args })).rows[0] ?? null;
+}
+
+async function txRun(tx, sql, args = []) {
+  return tx.execute({ sql, args });
+}
+
+async function findId(tx, table, key) {
+  return (await txGet(tx, `SELECT id FROM ${table} WHERE key = ?`, [key]))?.id ?? null;
 }
 
 /**
  * Insert a keyed row if absent. With --update, refresh the supplied columns.
  * Returns the row id either way.
  */
-function ensureKeyed(table, key, values, { updateColumns = [], keyColumn = 'key' } = {}) {
-  const existingId = db.prepare(`SELECT id FROM ${table} WHERE ${keyColumn} = ?`).get(key)?.id ?? null;
+async function ensureKeyed(tx, table, key, values, { updateColumns = [], keyColumn = 'key' } = {}) {
+  const existingId = (await txGet(tx, `SELECT id FROM ${table} WHERE ${keyColumn} = ?`, [key]))?.id ?? null;
   if (existingId) {
     if (update && updateColumns.length > 0) {
-      const hasUpdatedAt = db
-        .prepare(`PRAGMA table_info(${table})`)
-        .all()
-        .some((column) => column.name === 'updated_at');
       const assignments = updateColumns.map((column) => `${column} = ?`);
-      if (hasUpdatedAt) assignments.push("updated_at = datetime('now')");
+      if (await hasUpdatedAt(tx, table)) assignments.push("updated_at = datetime('now')");
       const params = updateColumns.map((column) => values[column]);
-      db.prepare(`UPDATE ${table} SET ${assignments.join(', ')} WHERE id = ?`).run(...params, existingId);
+      await txRun(tx, `UPDATE ${table} SET ${assignments.join(', ')} WHERE id = ?`, [...params, existingId]);
       note('update', table, key);
     } else {
       note('skip', table, key);
@@ -118,20 +133,22 @@ function ensureKeyed(table, key, values, { updateColumns = [], keyColumn = 'key'
   }
   const columns = Object.keys(values);
   const placeholders = columns.map(() => '?').join(', ');
-  const result = db
-    .prepare(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders})`)
-    .run(...columns.map((column) => values[column]));
+  const result = await txRun(
+    tx,
+    `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders})`,
+    columns.map((column) => values[column])
+  );
   note('insert', table, key);
   return Number(result.lastInsertRowid);
 }
 
-function fillEmpty(table, id, values) {
-  const row = db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(id);
+async function fillEmpty(tx, table, id, values) {
+  const row = await txGet(tx, `SELECT * FROM ${table} WHERE id = ?`, [id]);
   let changed = false;
   for (const [column, value] of Object.entries(values)) {
     if (value === null || value === undefined || value === '') continue;
     if (row[column] === null || row[column] === '') {
-      db.prepare(`UPDATE ${table} SET ${column} = ? WHERE id = ?`).run(value, id);
+      await txRun(tx, `UPDATE ${table} SET ${column} = ? WHERE id = ?`, [value, id]);
       changed = true;
     }
   }
@@ -139,99 +156,121 @@ function fillEmpty(table, id, values) {
   else note('skip', table, `${table}#${id}`);
 }
 
-function insertVisibility(entityKind, entityId, typeId, visible, sort) {
+async function insertVisibility(tx, entityKind, entityId, typeId, visible, sort) {
   const key = `${entityKind}#${entityId}/type:${typeId}`;
-  const existing = db
-    .prepare('SELECT id FROM resume_visibility WHERE entity_kind = ? AND entity_id = ? AND resume_type_id = ?')
-    .get(entityKind, entityId, typeId);
+  const existing = await txGet(
+    tx,
+    'SELECT id FROM resume_visibility WHERE entity_kind = ? AND entity_id = ? AND resume_type_id = ?',
+    [entityKind, entityId, typeId]
+  );
   if (existing) {
     if (update) {
-      db.prepare('UPDATE resume_visibility SET visible = ?, sort = ? WHERE id = ?').run(visible, sort ?? null, existing.id);
+      await txRun(tx, 'UPDATE resume_visibility SET visible = ?, sort = ? WHERE id = ?', [
+        visible,
+        sort ?? null,
+        existing.id,
+      ]);
       note('update', 'resume_visibility', key);
     } else {
       note('skip', 'resume_visibility', key);
     }
     return;
   }
-  db.prepare(
-    'INSERT INTO resume_visibility (entity_kind, entity_id, resume_type_id, visible, sort) VALUES (?, ?, ?, ?, ?)'
-  ).run(entityKind, entityId, typeId, visible, sort ?? null);
+  await txRun(
+    tx,
+    'INSERT INTO resume_visibility (entity_kind, entity_id, resume_type_id, visible, sort) VALUES (?, ?, ?, ?, ?)',
+    [entityKind, entityId, typeId, visible, sort ?? null]
+  );
   note('insert', 'resume_visibility', key);
 }
 
-function setOverride(entityKind, entityId, typeId, field, text) {
+async function setOverride(tx, entityKind, entityId, typeId, field, text) {
   if (text === undefined || text === null) return;
   const key = `${entityKind}#${entityId}/type:${typeId}/${field}`;
-  const existing = db
-    .prepare(
-      'SELECT id, text FROM resume_overrides WHERE entity_kind = ? AND entity_id = ? AND resume_type_id = ? AND field = ?'
-    )
-    .get(entityKind, entityId, typeId, field);
+  const existing = await txGet(
+    tx,
+    'SELECT id, text FROM resume_overrides WHERE entity_kind = ? AND entity_id = ? AND resume_type_id = ? AND field = ?',
+    [entityKind, entityId, typeId, field]
+  );
   if (existing) {
     if (update && existing.text !== text) {
-      db.prepare('UPDATE resume_overrides SET text = ? WHERE id = ?').run(text, existing.id);
+      await txRun(tx, 'UPDATE resume_overrides SET text = ? WHERE id = ?', [text, existing.id]);
       note('update', 'resume_overrides', key);
     } else {
       note('skip', 'resume_overrides', key);
     }
     return;
   }
-  db.prepare(
-    'INSERT INTO resume_overrides (entity_kind, entity_id, resume_type_id, field, text) VALUES (?, ?, ?, ?, ?)'
-  ).run(entityKind, entityId, typeId, field, text);
+  await txRun(
+    tx,
+    'INSERT INTO resume_overrides (entity_kind, entity_id, resume_type_id, field, text) VALUES (?, ?, ?, ?, ?)',
+    [entityKind, entityId, typeId, field, text]
+  );
   note('insert', 'resume_overrides', key);
 }
 
-function sectionId(typeId, sectionKey) {
+async function sectionId(tx, typeId, sectionKey) {
   return (
-    db.prepare('SELECT id FROM resume_sections WHERE resume_type_id = ? AND section_key = ?').get(typeId, sectionKey)?.id ??
-    null
+    (await txGet(tx, 'SELECT id FROM resume_sections WHERE resume_type_id = ? AND section_key = ?', [
+      typeId,
+      sectionKey,
+    ]))?.id ?? null
   );
 }
 
-function ensureLink(projectId, label, icon, url, sort) {
-  const existing = db
-    .prepare('SELECT id FROM personal_project_links WHERE project_id = ? AND url = ?')
-    .get(projectId, url);
+async function ensureLink(tx, projectId, label, icon, url, sort) {
+  const existing = await txGet(tx, 'SELECT id FROM personal_project_links WHERE project_id = ? AND url = ?', [
+    projectId,
+    url,
+  ]);
   if (existing) {
     note('skip', 'personal_project_links', url);
     return;
   }
-  db.prepare('INSERT INTO personal_project_links (project_id, label, icon, url, sort) VALUES (?, ?, ?, ?, ?)').run(
+  await txRun(tx, 'INSERT INTO personal_project_links (project_id, label, icon, url, sort) VALUES (?, ?, ?, ?, ?)', [
     projectId,
     label,
     icon,
     url,
-    sort
-  );
+    sort,
+  ]);
   note('insert', 'personal_project_links', url);
 }
 
-function replaceTech(table, foreignKey, foreignId, items) {
-  const existing = db.prepare(`SELECT name FROM ${table} WHERE ${foreignKey} = ? ORDER BY sort, id`).all(foreignId);
+async function replaceTech(tx, table, foreignKey, foreignId, items) {
+  const existing = (await txRun(tx, `SELECT name FROM ${table} WHERE ${foreignKey} = ? ORDER BY sort, id`, [foreignId]))
+    .rows;
   if (update && existing.length > 0) {
-    db.prepare(`DELETE FROM ${table} WHERE ${foreignKey} = ?`).run(foreignId);
+    await txRun(tx, `DELETE FROM ${table} WHERE ${foreignKey} = ?`, [foreignId]);
     note('update', table, String(foreignId));
-    items.forEach((name, index) =>
-      db.prepare(`INSERT INTO ${table} (${foreignKey}, name, sort) VALUES (?, ?, ?)`).run(foreignId, name, index * 10)
-    );
+    for (const [index, name] of items.entries()) {
+      await txRun(tx, `INSERT INTO ${table} (${foreignKey}, name, sort) VALUES (?, ?, ?)`, [
+        foreignId,
+        name,
+        index * 10,
+      ]);
+    }
     return;
   }
   const present = new Set(existing.map((row) => row.name));
-  items.forEach((name, index) => {
+  for (const [index, name] of items.entries()) {
     if (present.has(name)) {
       note('skip', table, name);
-      return;
+      continue;
     }
-    db.prepare(`INSERT INTO ${table} (${foreignKey}, name, sort) VALUES (?, ?, ?)`).run(foreignId, name, index * 10);
+    await txRun(tx, `INSERT INTO ${table} (${foreignKey}, name, sort) VALUES (?, ?, ?)`, [
+      foreignId,
+      name,
+      index * 10,
+    ]);
     note('insert', table, name);
-  });
+  }
 }
 
-db.exec('BEGIN IMMEDIATE');
+const tx = await db.transaction('write');
 
 try {
-  const profileRow = db.prepare('SELECT * FROM profile WHERE id = 1').get();
+  const profileRow = await txGet(tx, 'SELECT * FROM profile WHERE id = 1');
   if (!profileRow) {
     throw new Error('profile row is missing. Run "npm run seed" on an empty database first.');
   }
@@ -239,7 +278,8 @@ try {
   // --- Resume types -------------------------------------------------------
   const typeIds = new Map();
   for (const type of typesSeed.types) {
-    const id = ensureKeyed(
+    const id = await ensureKeyed(
+      tx,
       'resume_types',
       type.slug,
       {
@@ -252,7 +292,10 @@ try {
         is_active: 1,
         sort: type.sort,
       },
-      { keyColumn: 'slug', updateColumns: ['label', 'description', 'template_key', 'template_version', 'file_stem', 'is_active', 'sort'] }
+      {
+        keyColumn: 'slug',
+        updateColumns: ['label', 'description', 'template_key', 'template_version', 'file_stem', 'is_active', 'sort'],
+      }
     );
     typeIds.set(type.slug, id);
   }
@@ -263,9 +306,11 @@ try {
     if (!typeId) throw new Error(`Unknown resume type in sections: ${slug}`);
     for (const section of sections) {
       const key = `${slug}/${section.key}`;
-      const existing = db
-        .prepare('SELECT id FROM resume_sections WHERE resume_type_id = ? AND section_key = ?')
-        .get(typeId, section.key);
+      const existing = await txGet(
+        tx,
+        'SELECT id FROM resume_sections WHERE resume_type_id = ? AND section_key = ?',
+        [typeId, section.key]
+      );
       const values = {
         resume_type_id: typeId,
         section_key: section.key,
@@ -281,42 +326,52 @@ try {
       };
       if (existing) {
         if (update) {
-          const columns = Object.keys(values).filter((column) => column !== 'resume_type_id' && column !== 'section_key');
-          db.prepare(
-            `UPDATE resume_sections SET ${columns.map((column) => `${column} = ?`).join(', ')} WHERE id = ?`
-          ).run(...columns.map((column) => values[column]), existing.id);
+          const columns = Object.keys(values).filter(
+            (column) => column !== 'resume_type_id' && column !== 'section_key'
+          );
+          await txRun(
+            tx,
+            `UPDATE resume_sections SET ${columns.map((column) => `${column} = ?`).join(', ')} WHERE id = ?`,
+            [...columns.map((column) => values[column]), existing.id]
+          );
           note('update', 'resume_sections', key);
         } else {
           note('skip', 'resume_sections', key);
         }
       } else {
         const columns = Object.keys(values);
-        db.prepare(
-          `INSERT INTO resume_sections (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`
-        ).run(...columns.map((column) => values[column]));
+        await txRun(
+          tx,
+          `INSERT INTO resume_sections (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
+          columns.map((column) => values[column])
+        );
         note('insert', 'resume_sections', key);
       }
     }
     const settings = typesSeed.settings[slug];
     if (settings) {
-      const existing = db
-        .prepare('SELECT id FROM template_settings WHERE resume_type_id = ? AND key = ?')
-        .get(typeId, 'layout');
+      const existing = await txGet(
+        tx,
+        'SELECT id FROM template_settings WHERE resume_type_id = ? AND key = ?',
+        [typeId, 'layout']
+      );
       const valueJson = JSON.stringify(settings);
       if (existing) {
         if (update) {
-          db.prepare("UPDATE template_settings SET value_json = ?, updated_at = datetime('now') WHERE id = ?").run(
-            valueJson,
-            existing.id
+          await txRun(
+            tx,
+            "UPDATE template_settings SET value_json = ?, updated_at = datetime('now') WHERE id = ?",
+            [valueJson, existing.id]
           );
           note('update', 'template_settings', `${slug}/layout`);
         } else {
           note('skip', 'template_settings', `${slug}/layout`);
         }
       } else {
-        db.prepare("INSERT INTO template_settings (resume_type_id, key, value_json) VALUES (?, 'layout', ?)").run(
-          typeId,
-          valueJson
+        await txRun(
+          tx,
+          "INSERT INTO template_settings (resume_type_id, key, value_json) VALUES (?, 'layout', ?)",
+          [typeId, valueJson]
         );
         note('insert', 'template_settings', `${slug}/layout`);
       }
@@ -325,35 +380,38 @@ try {
 
   // --- Profile ------------------------------------------------------------
   if (!profileRow.professional_title || update) {
-    db.prepare('UPDATE profile SET professional_title = ? WHERE id = 1').run(profileSeed.profile.professionalTitle);
+    await txRun(tx, 'UPDATE profile SET professional_title = ? WHERE id = 1', [
+      profileSeed.profile.professionalTitle,
+    ]);
     note('update', 'profile', 'professional_title');
   } else {
     note('skip', 'profile', 'professional_title');
   }
   if (!profileRow.professional_summary || update) {
-    db.prepare('UPDATE profile SET professional_summary = ? WHERE id = 1').run(
-      profileSeed.profile.professionalSummary
-    );
+    await txRun(tx, 'UPDATE profile SET professional_summary = ? WHERE id = 1', [
+      profileSeed.profile.professionalSummary,
+    ]);
     note('update', 'profile', 'professional_summary');
   } else {
     note('skip', 'profile', 'professional_summary');
   }
   if (!profileRow.website_url || update) {
-    db.prepare('UPDATE profile SET website_url = ? WHERE id = 1').run(profileSeed.profile.websiteUrl);
+    await txRun(tx, 'UPDATE profile SET website_url = ? WHERE id = 1', [profileSeed.profile.websiteUrl]);
     note('update', 'profile', 'website_url');
   } else {
     note('skip', 'profile', 'website_url');
   }
   for (const [slug, fields] of Object.entries(profileSeed.profile.byType)) {
     for (const [field, text] of Object.entries(fields)) {
-      setOverride('profile', 1, typeIds.get(slug), overrideField('profile', field), text);
+      await setOverride(tx, 'profile', 1, typeIds.get(slug), overrideField('profile', field), text);
     }
   }
 
   // --- Education ----------------------------------------------------------
   const educationIds = new Map();
   for (const item of profileSeed.education) {
-    const id = ensureKeyed(
+    const id = await ensureKeyed(
+      tx,
       'educations',
       item.key,
       {
@@ -367,20 +425,32 @@ try {
         sort: item.sort ?? 0,
         is_active: 1,
       },
-      { updateColumns: ['school', 'credential', 'field_of_study', 'period', 'location', 'notes', 'sort', 'is_active'] }
+      {
+        updateColumns: [
+          'school',
+          'credential',
+          'field_of_study',
+          'period',
+          'location',
+          'notes',
+          'sort',
+          'is_active',
+        ],
+      }
     );
     educationIds.set(item.key, id);
     for (const [slug, typeId] of typeIds) {
-      insertVisibility('education', id, typeId, 1, item.sort ?? 0);
+      await insertVisibility(tx, 'education', id, typeId, 1, item.sort ?? 0);
       for (const [field, text] of Object.entries(item.byType?.[slug] ?? {})) {
-        setOverride('education', id, typeId, overrideField('education', field), text);
+        await setOverride(tx, 'education', id, typeId, overrideField('education', field), text);
       }
     }
   }
 
   // --- Certifications -----------------------------------------------------
   for (const item of profileSeed.certifications) {
-    const id = ensureKeyed(
+    const id = await ensureKeyed(
+      tx,
       'certifications',
       item.key,
       {
@@ -395,30 +465,32 @@ try {
     );
     const visible = new Set(item.visible ?? []);
     for (const [slug, typeId] of typeIds) {
-      insertVisibility('certification', id, typeId, visible.has(slug) ? 1 : 0, item.sort ?? 0);
+      await insertVisibility(tx, 'certification', id, typeId, visible.has(slug) ? 1 : 0, item.sort ?? 0);
     }
   }
 
   // --- Affiliations -------------------------------------------------------
   for (const item of profileSeed.affiliations) {
-    const id = ensureKeyed(
+    const id = await ensureKeyed(
+      tx,
       'affiliations',
       item.key,
       { key: item.key, name: item.name, sort: item.sort ?? 0, is_active: 1 },
       { updateColumns: ['name', 'sort', 'is_active'] }
     );
     for (const [slug, typeId] of typeIds) {
-      insertVisibility('affiliation', id, typeId, slug === 'full' ? 1 : 0, item.sort ?? 0);
+      await insertVisibility(tx, 'affiliation', id, typeId, slug === 'full' ? 1 : 0, item.sort ?? 0);
     }
   }
 
   // --- Custom development line -------------------------------------------
   for (const item of profileSeed.customItems) {
     for (const [slug, typeId] of typeIds) {
-      const targetSectionId = sectionId(typeId, item.sectionKey);
+      const targetSectionId = await sectionId(tx, typeId, item.sectionKey);
       if (!targetSectionId) continue;
       const key = `${item.key}/${slug}`;
-      ensureKeyed(
+      await ensureKeyed(
+        tx,
         'custom_items',
         key,
         {
@@ -439,65 +511,68 @@ try {
     const typeId = typeIds.get(slug);
     if (!typeId) throw new Error(`Unknown resume type in skills: ${slug}`);
     for (const [sectionKey, groups] of Object.entries(sections)) {
-      groups.forEach((group, groupIndex) => {
-        const existing = db
-          .prepare(
-            'SELECT id FROM resume_skill_groups WHERE resume_type_id = ? AND section_key = ? AND title = ?'
-          )
-          .get(typeId, sectionKey, group.title);
+      for (const [groupIndex, group] of groups.entries()) {
+        const existing = await txGet(
+          tx,
+          'SELECT id FROM resume_skill_groups WHERE resume_type_id = ? AND section_key = ? AND title = ?',
+          [typeId, sectionKey, group.title]
+        );
         let groupId;
         if (existing) {
           groupId = existing.id;
           if (update) {
-            db.prepare('UPDATE resume_skill_groups SET sort = ?, visible = 1 WHERE id = ?').run(
+            await txRun(tx, 'UPDATE resume_skill_groups SET sort = ?, visible = 1 WHERE id = ?', [
               groupIndex * 10,
-              groupId
-            );
+              groupId,
+            ]);
             note('update', 'resume_skill_groups', `${slug}/${sectionKey}/${group.title}`);
           } else {
             note('skip', 'resume_skill_groups', `${slug}/${sectionKey}/${group.title}`);
           }
         } else {
-          const result = db
-            .prepare(
-              'INSERT INTO resume_skill_groups (resume_type_id, section_key, title, sort, visible) VALUES (?, ?, ?, ?, 1)'
-            )
-            .run(typeId, sectionKey, group.title, groupIndex * 10);
+          const result = await txRun(
+            tx,
+            'INSERT INTO resume_skill_groups (resume_type_id, section_key, title, sort, visible) VALUES (?, ?, ?, ?, 1)',
+            [typeId, sectionKey, group.title, groupIndex * 10]
+          );
           groupId = Number(result.lastInsertRowid);
           note('insert', 'resume_skill_groups', `${slug}/${sectionKey}/${group.title}`);
         }
-        group.items.forEach((name, itemIndex) => {
+        for (const [itemIndex, name] of group.items.entries()) {
           const skillKey = `${slugify(name)}`;
-          const skillId = ensureKeyed(
+          const skillId = await ensureKeyed(
+            tx,
             'resume_skill_items',
             skillKey,
             { key: skillKey, name, sort: itemIndex * 10 },
             { updateColumns: ['name', 'sort'] }
           );
-          const link = db
-            .prepare('SELECT id FROM resume_skill_group_items WHERE group_id = ? AND skill_id = ?')
-            .get(groupId, skillId);
+          const link = await txGet(
+            tx,
+            'SELECT id FROM resume_skill_group_items WHERE group_id = ? AND skill_id = ?',
+            [groupId, skillId]
+          );
           if (link) {
             note('skip', 'resume_skill_group_items', `${group.title}/${name}`);
           } else {
-            db.prepare('INSERT INTO resume_skill_group_items (group_id, skill_id, sort) VALUES (?, ?, ?)').run(
+            await txRun(tx, 'INSERT INTO resume_skill_group_items (group_id, skill_id, sort) VALUES (?, ?, ?)', [
               groupId,
               skillId,
-              itemIndex * 10
-            );
+              itemIndex * 10,
+            ]);
             note('insert', 'resume_skill_group_items', `${group.title}/${name}`);
           }
-        });
-      });
+        }
+      }
     }
   }
 
   // --- Experiences, bullets, visibility, overrides ------------------------
   const experienceIds = new Map();
   for (const item of experienceSeed.experiences) {
-    let experienceId = findId('experiences', item.key);
+    let experienceId = await findId(tx, 'experiences', item.key);
     if (experienceId) {
-      fillEmpty('experiences', experienceId, {
+      await fillEmpty(tx, 'experiences', experienceId, {
         company_name: item.company,
         location: item.location,
         start_date: item.start,
@@ -506,24 +581,23 @@ try {
         contract_note: item.contractNote ?? '',
       });
       const wantedCurrent = item.current ? 1 : 0;
-      db.prepare('UPDATE experiences SET is_current = ? WHERE id = ? AND is_current <> ?').run(
+      await txRun(tx, 'UPDATE experiences SET is_current = ? WHERE id = ? AND is_current <> ?', [
         wantedCurrent,
         experienceId,
-        wantedCurrent
-      );
+        wantedCurrent,
+      ]);
       if (item.websiteActive === false) {
-        db.prepare('UPDATE experiences SET is_active = 0 WHERE id = ?').run(experienceId);
+        await txRun(tx, 'UPDATE experiences SET is_active = 0 WHERE id = ?', [experienceId]);
       }
       note('skip', 'experiences', item.key);
     } else {
       if (item.existing) throw new Error(`Expected existing experience row: ${item.key}`);
-      const result = db
-        .prepare(
-          `INSERT INTO experiences
-             (key, title, period, company, sort, company_name, location, start_date, end_date, is_current, contract_note, is_active)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        )
-        .run(
+      const result = await txRun(
+        tx,
+        `INSERT INTO experiences
+           (key, title, period, company, sort, company_name, location, start_date, end_date, is_current, contract_note, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
           item.key,
           item.title,
           item.websitePeriod ?? '',
@@ -535,8 +609,9 @@ try {
           item.end,
           item.current ? 1 : 0,
           item.contractNote ?? '',
-          item.websiteActive === false ? 0 : 1
-        );
+          item.websiteActive === false ? 0 : 1,
+        ]
+      );
       experienceId = Number(result.lastInsertRowid);
       note('insert', 'experiences', item.key);
     }
@@ -544,9 +619,16 @@ try {
 
     const visibleTypes = new Set(item.resumeVisible ?? ['ats', 'direct', 'full']);
     for (const [slug, typeId] of typeIds) {
-      insertVisibility('experience', experienceId, typeId, visibleTypes.has(slug) ? 1 : 0, item.resumeOrder?.[slug] ?? item.sort ?? 0);
+      await insertVisibility(
+        tx,
+        'experience',
+        experienceId,
+        typeId,
+        visibleTypes.has(slug) ? 1 : 0,
+        item.resumeOrder?.[slug] ?? item.sort ?? 0
+      );
       for (const [field, text] of Object.entries(item.overrides?.[slug] ?? {})) {
-        setOverride('experience', experienceId, typeId, overrideField('experience', field), text);
+        await setOverride(tx, 'experience', experienceId, typeId, overrideField('experience', field), text);
       }
     }
 
@@ -559,11 +641,12 @@ try {
       bulletSets.push({ variant: 'full', visible: ['full'], bullets: item.bullets.full });
     }
     for (const set of bulletSets) {
-      set.bullets.forEach((entry, index) => {
+      for (const [index, entry] of set.bullets.entries()) {
         const text = typeof entry === 'string' ? entry : entry.text;
         const style = typeof entry === 'string' ? 'bullet' : entry.style ?? 'bullet';
         const key = `${item.key}-${set.variant}-${String(index + 1).padStart(2, '0')}`;
-        const bulletId = ensureKeyed(
+        const bulletId = await ensureKeyed(
+          tx,
           'experience_bullets',
           key,
           {
@@ -577,15 +660,23 @@ try {
           { updateColumns: ['text', 'style', 'sort', 'is_active'] }
         );
         for (const [slug, typeId] of typeIds) {
-          insertVisibility('experience_bullet', bulletId, typeId, set.visible.includes(slug) ? 1 : 0, (index + 1) * 10);
+          await insertVisibility(
+            tx,
+            'experience_bullet',
+            bulletId,
+            typeId,
+            set.visible.includes(slug) ? 1 : 0,
+            (index + 1) * 10
+          );
         }
-      });
+      }
     }
   }
 
   // --- Enterprise projects and writeups ----------------------------------
   for (const [key, project] of Object.entries(projectsSeed.projects ?? {})) {
-    ensureKeyed(
+    await ensureKeyed(
+      tx,
       'projects',
       key,
       {
@@ -601,9 +692,10 @@ try {
   }
 
   for (const writeup of projectsSeed.writeups) {
-    const projectId = findId('projects', writeup.projectKey);
+    const projectId = await findId(tx, 'projects', writeup.projectKey);
     if (!projectId) throw new Error(`Unknown project for writeup ${writeup.key}: ${writeup.projectKey}`);
-    const writeupId = ensureKeyed(
+    const writeupId = await ensureKeyed(
+      tx,
       'project_writeups',
       writeup.key,
       {
@@ -630,40 +722,41 @@ try {
         ],
       }
     );
-    replaceTech('project_writeup_tech', 'writeup_id', writeupId, writeup.tech ?? []);
+    await replaceTech(tx, 'project_writeup_tech', 'writeup_id', writeupId, writeup.tech ?? []);
     for (const [slug, typeId] of typeIds) {
-      insertVisibility('project_writeup', writeupId, typeId, slug === 'full' ? 1 : 0, writeup.sort ?? 0);
+      await insertVisibility(tx, 'project_writeup', writeupId, typeId, slug === 'full' ? 1 : 0, writeup.sort ?? 0);
     }
   }
 
   // --- Personal projects --------------------------------------------------
   for (const item of personalSeed.projects) {
-    let projectId = findId('personal_projects', item.key);
+    let projectId = await findId(tx, 'personal_projects', item.key);
     if (!projectId) {
       if (item.existing) throw new Error(`Expected existing personal project row: ${item.key}`);
       const create = item.create;
-      const result = db
-        .prepare(
-          `INSERT INTO personal_projects (key, icon, title, description, sort, tagline, is_active)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`
-        )
-        .run(
+      const result = await txRun(
+        tx,
+        `INSERT INTO personal_projects (key, icon, title, description, sort, tagline, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
           create.key,
           create.icon,
           create.title,
           create.description,
           create.sort ?? 0,
           item.tagline ?? '',
-          create.isActive === false ? 0 : 1
-        );
+          create.isActive === false ? 0 : 1,
+        ]
+      );
       projectId = Number(result.lastInsertRowid);
       note('insert', 'personal_projects', item.key);
     } else {
-      fillEmpty('personal_projects', projectId, { tagline: item.tagline ?? '' });
+      await fillEmpty(tx, 'personal_projects', projectId, { tagline: item.tagline ?? '' });
       note('skip', 'personal_projects', item.key);
     }
 
-    const writeupId = ensureKeyed(
+    const writeupId = await ensureKeyed(
+      tx,
       'personal_project_writeups',
       item.key,
       {
@@ -680,11 +773,12 @@ try {
         updateColumns: ['personal_project_id', 'title', 'short_text', 'tagline', 'summary', 'sort', 'is_active'],
       }
     );
-    replaceTech('personal_project_writeup_tech', 'writeup_id', writeupId, item.tech ?? []);
+    await replaceTech(tx, 'personal_project_writeup_tech', 'writeup_id', writeupId, item.tech ?? []);
 
-    item.bullets.forEach((text, index) => {
+    for (const [index, text] of item.bullets.entries()) {
       const key = `${item.key}-bullet-${String(index + 1).padStart(2, '0')}`;
-      ensureKeyed(
+      await ensureKeyed(
+        tx,
         'personal_project_bullets',
         key,
         {
@@ -696,31 +790,35 @@ try {
         },
         { updateColumns: ['text', 'sort', 'is_active'] }
       );
-    });
+    }
 
     for (const [slug, typeId] of typeIds) {
-      insertVisibility('personal_project', projectId, typeId, 1, item.sort ?? 0);
+      await insertVisibility(tx, 'personal_project', projectId, typeId, 1, item.sort ?? 0);
     }
-    ensureLink(projectId, 'GitHub', 'fab fa-github', item.url, 0);
+    await ensureLink(tx, projectId, 'GitHub', 'fab fa-github', item.url, 0);
   }
 
   // --- Navigation ---------------------------------------------------------
-  const resumeNav = db.prepare("SELECT id FROM nav_links WHERE key = 'resume'").get();
+  const resumeNav = await txGet(tx, "SELECT id FROM nav_links WHERE key = 'resume'");
   if (resumeNav) {
     note('skip', 'nav_links', 'resume');
   } else {
-    db.prepare('UPDATE nav_links SET sort = sort + 1 WHERE sort >= 5').run();
-    db.prepare("INSERT INTO nav_links (key, label, sort) VALUES ('resume', 'Resume', 5)").run();
+    await txRun(tx, 'UPDATE nav_links SET sort = sort + 1 WHERE sort >= 5');
+    await txRun(tx, "INSERT INTO nav_links (key, label, sort) VALUES ('resume', 'Resume', 5)");
     note('insert', 'nav_links', 'resume');
   }
 
   if (apply) {
-    db.exec('COMMIT');
+    await tx.commit();
   } else {
-    db.exec('ROLLBACK');
+    await tx.rollback();
   }
 } catch (error) {
-  db.exec('ROLLBACK');
+  try {
+    await tx.rollback();
+  } catch {
+    // The transaction may already be closed after a failed commit.
+  }
   console.error('Import failed:', error.message);
   process.exit(1);
 }

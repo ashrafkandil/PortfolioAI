@@ -6,11 +6,11 @@
  * the database, so adding a template or a fourth resume type does not touch the
  * composition rules.
  *
- * Every request composes from the current database inside one deferred
- * transaction, so a row edited with an SQLite tool appears on the next PDF
- * without a restart or redeploy.
+ * Every request loads a fresh snapshot from the current database in one batch,
+ * so a row edited in Turso (or local SQLite during development) appears on the
+ * next PDF without a restart or redeploy.
  */
-import { db } from '../db.js';
+import { batchRead, all } from '../db.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -59,29 +59,34 @@ function splitCompany(experience) {
   };
 }
 
-function visibilityRows(typeId, kind) {
-  const rows = db
-    .prepare('SELECT entity_id, visible, sort FROM resume_visibility WHERE resume_type_id = ? AND entity_kind = ?')
-    .all(typeId, kind);
+function groupRows(rows, key) {
+  const grouped = new Map();
+  for (const row of rows) {
+    const id = row[key];
+    let list = grouped.get(id);
+    if (!list) {
+      list = [];
+      grouped.set(id, list);
+    }
+    list.push(row);
+  }
+  return grouped;
+}
+
+function visibilityRows(snapshot, typeId, kind) {
+  const rows = snapshot.visibility.filter((row) => row.resume_type_id === typeId && row.entity_kind === kind);
   return new Map(rows.map((row) => [row.entity_id, row]));
 }
 
-function overrideRows(typeId, kind) {
-  const rows = db
-    .prepare('SELECT entity_id, field, text FROM resume_overrides WHERE resume_type_id = ? AND entity_kind = ?')
-    .all(typeId, kind);
-  return new Map(rows.map((row) => [`${row.entity_id}\u0000${row.field}`, row.text]));
-}
-
-function makeResolver(typeId, kind) {
-  const overrides = overrideRows(typeId, kind);
+function makeResolver(snapshot, typeId, kind) {
+  const rows = snapshot.overrides.filter((row) => row.resume_type_id === typeId && row.entity_kind === kind);
+  const overrides = new Map(rows.map((row) => [`${row.entity_id}\u0000${row.field}`, row.text]));
   const allowed = new Set(OVERRIDE_FIELDS[kind] ?? []);
   // Fail loudly on rows the whitelist does not recognize rather than silently
   // rendering around them (or trusting them further along).
-  for (const key of overrides.keys()) {
-    const field = key.split('\u0000')[1];
-    if (!allowed.has(field)) {
-      throw new Error(`resume_overrides: field "${field}" is not allowed for ${kind}`);
+  for (const row of rows) {
+    if (!allowed.has(row.field)) {
+      throw new Error(`resume_overrides: field "${row.field}" is not allowed for ${kind}`);
     }
   }
   return (id, field, fallback) => {
@@ -113,13 +118,11 @@ function parseJson(value, fallback) {
   }
 }
 
-function loadProfile(typeId) {
-  const profile = db.prepare('SELECT * FROM profile WHERE id = 1').get();
-  if (!profile) throw new Error('Profile row is missing from the configured SQLite database.');
-  const resolve = makeResolver(typeId, 'profile');
-  const social = db
-    .prepare('SELECT platform, icon, url FROM social_links WHERE is_active = 1 ORDER BY sort, id')
-    .all();
+function loadProfile(snapshot, typeId) {
+  const profile = snapshot.profile;
+  if (!profile) throw new Error('Profile row is missing from the configured database.');
+  const resolve = makeResolver(snapshot, typeId, 'profile');
+  const social = snapshot.social;
   const github = social.find((link) => /github/i.test(link.platform));
   const website = resolve(1, 'website_url', profile.website_url);
   const links = [];
@@ -143,44 +146,39 @@ function loadProfile(typeId) {
   };
 }
 
-function composeSkills(section, typeId) {
-  const groups = db
-    .prepare(
-      'SELECT id, title FROM resume_skill_groups WHERE resume_type_id = ? AND section_key = ? AND visible = 1 ORDER BY sort, id'
-    )
-    .all(typeId, section.section_key);
-  const resolveGroup = makeResolver(typeId, 'skill_group');
-  const resolveItem = makeResolver(typeId, 'skill_item');
-  const itemsStmt = db.prepare(
-    `SELECT s.id, s.name
-       FROM resume_skill_group_items gi
-       JOIN resume_skill_items s ON s.id = gi.skill_id
-      WHERE gi.group_id = ?
-      ORDER BY gi.sort, gi.id`
+function composeSkills(section, typeId, snapshot) {
+  const groups = snapshot.skillGroups.filter(
+    (group) =>
+      group.resume_type_id === typeId &&
+      group.section_key === section.section_key &&
+      group.visible === 1
   );
+  const resolveGroup = makeResolver(snapshot, typeId, 'skill_group');
+  const resolveItem = makeResolver(snapshot, typeId, 'skill_item');
   return {
     groups: groups.map((group) => ({
       title: resolveGroup(group.id, 'title', group.title),
-      items: itemsStmt.all(group.id).map((item) => resolveItem(item.id, 'name', item.name)),
+      items: (snapshot.skillItemsByGroup.get(group.id) ?? []).map((item) =>
+        resolveItem(item.id, 'name', item.name)
+      ),
     })),
   };
 }
 
-function composeExperiences(section, typeId) {
-  const visibility = visibilityRows(typeId, 'experience');
-  const bulletVisibility = visibilityRows(typeId, 'experience_bullet');
-  const resolve = makeResolver(typeId, 'experience');
-  const resolveBullet = makeResolver(typeId, 'experience_bullet');
-  const experiences = db.prepare('SELECT * FROM experiences ORDER BY sort, id').all();
-  const bulletStmt = db.prepare('SELECT * FROM experience_bullets WHERE experience_id = ? AND is_active = 1 ORDER BY sort, id');
-  const techStmt = db.prepare('SELECT name FROM experience_tech WHERE experience_id = ? ORDER BY sort, id');
+function composeExperiences(section, typeId, snapshot) {
+  const visibility = visibilityRows(snapshot, typeId, 'experience');
+  const bulletVisibility = visibilityRows(snapshot, typeId, 'experience_bullet');
+  const resolve = makeResolver(snapshot, typeId, 'experience');
+  const resolveBullet = makeResolver(snapshot, typeId, 'experience_bullet');
+  const exercises = snapshot.experiences;
+  const bulletsByExperience = snapshot.experienceBulletsByExperience;
+  const techByExperience = snapshot.experienceTechByExperience;
 
-  const items = experiences
+  const items = exercises
     .filter((experience) => isVisible(visibility, experience.id))
     .map((experience) => {
       const split = splitCompany(experience);
-      const bullets = bulletStmt
-        .all(experience.id)
+      const bullets = (bulletsByExperience.get(experience.id) ?? [])
         .filter((bullet) => isVisible(bulletVisibility, bullet.id))
         .map((bullet) => ({
           id: bullet.id,
@@ -197,7 +195,11 @@ function composeExperiences(section, typeId) {
         location: resolve(experience.id, 'location', split.location),
         period: resolve(experience.id, 'period_text', formatPeriod(experience)),
         contractNote: experience.contract_note ?? '',
-        techLine: resolve(experience.id, 'tech_line', techStmt.all(experience.id).map((row) => row.name).join(', ')),
+        techLine: resolve(
+          experience.id,
+          'tech_line',
+          (techByExperience.get(experience.id) ?? []).map((row) => row.name).join(', ')
+        ),
         bullets,
         sort: sortOf(visibility, experience.id, experience.sort),
       };
@@ -207,19 +209,11 @@ function composeExperiences(section, typeId) {
   return { items };
 }
 
-function composeEnterpriseProjects(typeId) {
-  const visibility = visibilityRows(typeId, 'project_writeup');
-  const resolve = makeResolver(typeId, 'project_writeup');
-  const writeups = db
-    .prepare(
-      `SELECT w.*
-         FROM project_writeups w
-         JOIN projects p ON p.id = w.project_id
-        WHERE w.is_active = 1
-        ORDER BY w.sort, w.id`
-    )
-    .all();
-  const techStmt = db.prepare('SELECT name FROM project_writeup_tech WHERE writeup_id = ? ORDER BY sort, id');
+function composeEnterpriseProjects(typeId, snapshot) {
+  const visibility = visibilityRows(snapshot, typeId, 'project_writeup');
+  const resolve = makeResolver(snapshot, typeId, 'project_writeup');
+  const writeups = snapshot.projectWriteups;
+  const techByWriteup = snapshot.projectWriteupTechByWriteup;
   const items = writeups
     .filter((writeup) => isVisible(visibility, writeup.id))
     .map((writeup) => ({
@@ -229,37 +223,27 @@ function composeEnterpriseProjects(typeId) {
       summary: resolve(writeup.id, 'summary', writeup.summary),
       capabilities: resolve(writeup.id, 'capabilities', writeup.capabilities),
       domainLabel: resolve(writeup.id, 'domain_label', writeup.domain_label),
-      tech: techStmt.all(writeup.id).map((row) => row.name),
+      tech: (techByWriteup.get(writeup.id) ?? []).map((row) => row.name),
       sort: sortOf(visibility, writeup.id, writeup.sort),
     }))
     .sort((a, b) => a.sort - b.sort);
   return { items };
 }
 
-function composePersonalProjects(section, typeId) {
-  const visibility = visibilityRows(typeId, 'personal_project');
-  const resolveProject = makeResolver(typeId, 'personal_project');
-  const resolveWriteup = makeResolver(typeId, 'personal_project_writeup');
-  const bulletsVisibility = visibilityRows(typeId, 'personal_project_bullet');
-  const resolveBullet = makeResolver(typeId, 'personal_project_bullet');
-  const writeups = db
-    .prepare(
-      `SELECT w.*, p.key AS project_key, p.id AS project_id
-         FROM personal_project_writeups w
-         JOIN personal_projects p ON p.id = w.personal_project_id
-        WHERE w.is_active = 1
-        ORDER BY w.sort, w.id`
-    )
-    .all();
-  const techStmt = db.prepare('SELECT name FROM personal_project_writeup_tech WHERE writeup_id = ? ORDER BY sort, id');
-  const linkStmt = db.prepare('SELECT label, url FROM personal_project_links WHERE project_id = ? ORDER BY sort, id');
-  const bulletStmt = db.prepare(
-    'SELECT * FROM personal_project_bullets WHERE personal_project_id = ? AND is_active = 1 ORDER BY sort, id'
-  );
+function composePersonalProjects(section, typeId, snapshot) {
+  const visibility = visibilityRows(snapshot, typeId, 'personal_project');
+  const resolveProject = makeResolver(snapshot, typeId, 'personal_project');
+  const resolveWriteup = makeResolver(snapshot, typeId, 'personal_project_writeup');
+  const bulletsVisibility = visibilityRows(snapshot, typeId, 'personal_project_bullet');
+  const resolveBullet = makeResolver(snapshot, typeId, 'personal_project_bullet');
+  const writeups = snapshot.personalProjectWriteups;
+  const linksByProject = snapshot.personalProjectLinksByProject;
+  const techByWriteup = snapshot.personalProjectWriteupTechByWriteup;
+  const bulletsByProject = snapshot.personalProjectBulletsByProject;
   const items = writeups
     .filter((writeup) => isVisible(visibility, writeup.project_id))
     .map((writeup) => {
-      const links = linkStmt.all(writeup.project_id);
+      const links = linksByProject.get(writeup.project_id) ?? [];
       const github = links.find((link) => /github/i.test(link.label) || /github\.com/i.test(link.url));
       return {
         id: writeup.project_id,
@@ -268,9 +252,8 @@ function composePersonalProjects(section, typeId) {
         shortText: resolveWriteup(writeup.id, 'short_text', writeup.short_text),
         tagline: resolveWriteup(writeup.id, 'tagline', writeup.tagline),
         summary: resolveWriteup(writeup.id, 'summary', writeup.summary),
-        tech: techStmt.all(writeup.id).map((row) => row.name),
-        bullets: bulletStmt
-          .all(writeup.project_id)
+        tech: (techByWriteup.get(writeup.id) ?? []).map((row) => row.name),
+        bullets: (bulletsByProject.get(writeup.project_id) ?? [])
           .filter((bullet) => isVisible(bulletsVisibility, bullet.id))
           .map((bullet) => resolveBullet(bullet.id, 'text', bullet.text)),
         url: github?.url ?? '',
@@ -286,10 +269,10 @@ function composePersonalProjects(section, typeId) {
   };
 }
 
-function composeEducation(typeId) {
-  const visibility = visibilityRows(typeId, 'education');
-  const resolve = makeResolver(typeId, 'education');
-  const rows = db.prepare('SELECT * FROM educations WHERE is_active = 1 ORDER BY sort, id').all();
+function composeEducation(typeId, snapshot) {
+  const visibility = visibilityRows(snapshot, typeId, 'education');
+  const resolve = makeResolver(snapshot, typeId, 'education');
+  const rows = snapshot.educations;
   return {
     items: rows
       .filter((row) => isVisible(visibility, row.id))
@@ -307,10 +290,10 @@ function composeEducation(typeId) {
   };
 }
 
-function composeCertifications(typeId) {
-  const visibility = visibilityRows(typeId, 'certification');
-  const resolve = makeResolver(typeId, 'certification');
-  const rows = db.prepare('SELECT * FROM certifications WHERE is_active = 1 ORDER BY sort, id').all();
+function composeCertifications(typeId, snapshot) {
+  const visibility = visibilityRows(snapshot, typeId, 'certification');
+  const resolve = makeResolver(snapshot, typeId, 'certification');
+  const rows = snapshot.certifications;
   return rows
     .filter((row) => isVisible(visibility, row.id))
     .map((row) => ({
@@ -323,10 +306,10 @@ function composeCertifications(typeId) {
     .sort((a, b) => a.sort - b.sort);
 }
 
-function composeAffiliations(typeId) {
-  const visibility = visibilityRows(typeId, 'affiliation');
-  const resolve = makeResolver(typeId, 'affiliation');
-  const rows = db.prepare('SELECT * FROM affiliations WHERE is_active = 1 ORDER BY sort, id').all();
+function composeAffiliations(typeId, snapshot) {
+  const visibility = visibilityRows(snapshot, typeId, 'affiliation');
+  const resolve = makeResolver(snapshot, typeId, 'affiliation');
+  const rows = snapshot.affiliations;
   return rows
     .filter((row) => isVisible(visibility, row.id))
     .map((row) => ({
@@ -337,19 +320,16 @@ function composeAffiliations(typeId) {
     .sort((a, b) => a.sort - b.sort);
 }
 
-function composeCustom(section) {
-  const resolve = makeResolver(section.resume_type_id, 'custom_item');
-  return db
-    .prepare('SELECT * FROM custom_items WHERE section_id = ? AND is_active = 1 ORDER BY sort, id')
-    .all(section.id)
-    .map((row) => ({
-      id: row.id,
-      text: resolve(row.id, 'text', row.text),
-      style: row.style,
-    }));
+function composeCustom(section, snapshot) {
+  const resolve = makeResolver(snapshot, section.resume_type_id, 'custom_item');
+  return (snapshot.customItemsBySection.get(section.id) ?? []).map((row) => ({
+    id: row.id,
+    text: resolve(row.id, 'text', row.text),
+    style: row.style,
+  }));
 }
 
-function composeSection(section, typeId, profile) {
+function composeSection(section, typeId, profile, snapshot) {
   const options = parseJson(section.options_json, {});
   section.options = options;
   const base = {
@@ -368,35 +348,70 @@ function composeSection(section, typeId, profile) {
     case 'summary':
       return { ...base, text: profile.summary };
     case 'skills':
-      return { ...base, ...composeSkills(section, typeId) };
+      return { ...base, ...composeSkills(section, typeId, snapshot) };
     case 'experience':
-      return { ...base, ...composeExperiences(section, typeId) };
+      return { ...base, ...composeExperiences(section, typeId, snapshot) };
     case 'enterprise_projects':
-      return { ...base, ...composeEnterpriseProjects(typeId) };
+      return { ...base, ...composeEnterpriseProjects(typeId, snapshot) };
     case 'personal_projects':
-      return { ...base, ...composePersonalProjects(section, typeId) };
+      return { ...base, ...composePersonalProjects(section, typeId, snapshot) };
     case 'education':
-      return { ...base, ...composeEducation(typeId) };
+      return { ...base, ...composeEducation(typeId, snapshot) };
     case 'development':
       return {
         ...base,
-        certifications: composeCertifications(typeId),
-        affiliations: section.options?.includeAffiliations ? composeAffiliations(typeId) : [],
-        custom: section.options?.includeCustom ? composeCustom(section) : [],
+        certifications: composeCertifications(typeId, snapshot),
+        affiliations: section.options?.includeAffiliations ? composeAffiliations(typeId, snapshot) : [],
+        custom: section.options?.includeCustom ? composeCustom(section, snapshot) : [],
       };
     case 'education_development':
       return {
         ...base,
-        education: composeEducation(typeId).items,
-        certifications: composeCertifications(typeId),
+        education: composeEducation(typeId, snapshot).items,
+        certifications: composeCertifications(typeId, snapshot),
       };
     case 'affiliations':
-      return { ...base, items: composeAffiliations(typeId) };
+      return { ...base, items: composeAffiliations(typeId, snapshot) };
     case 'custom':
-      return { ...base, items: composeCustom(section) };
+      return { ...base, items: composeCustom(section, snapshot) };
     default:
       throw new Error(`Unknown resume section kind: ${section.kind}`);
   }
+}
+
+function buildSnapshot(results) {
+  const table = (index) => results[index].rows;
+  const skillItemsByGroup = new Map();
+  for (const row of table(4)) {
+    let list = skillItemsByGroup.get(row.group_id);
+    if (!list) {
+      list = [];
+      skillItemsByGroup.set(row.group_id, list);
+    }
+    list.push(row);
+  }
+
+  return {
+    profile: table(7)[0] ?? null,
+    social: table(8),
+    experiences: table(9),
+    experienceBulletsByExperience: groupRows(table(10), 'experience_id'),
+    experienceTechByExperience: groupRows(table(11), 'experience_id'),
+    projectWriteups: table(12),
+    projectWriteupTechByWriteup: groupRows(table(13), 'writeup_id'),
+    personalProjectWriteups: table(14),
+    personalProjectWriteupTechByWriteup: groupRows(table(15), 'writeup_id'),
+    personalProjectBulletsByProject: groupRows(table(16), 'personal_project_id'),
+    personalProjectLinksByProject: groupRows(table(17), 'project_id'),
+    educations: table(18),
+    certifications: table(19),
+    affiliations: table(20),
+    customItemsBySection: groupRows(table(21), 'section_id'),
+    skillGroups: table(3),
+    skillItemsByGroup,
+    visibility: table(5),
+    overrides: table(6),
+  };
 }
 
 /**
@@ -404,59 +419,86 @@ function composeSection(section, typeId, profile) {
  * these; no content is included, so the public surface stays metadata-only
  * until a visitor asks for a PDF.
  */
-export function listResumeTypes() {
-  return db
-    .prepare('SELECT slug, label, description, template_key, file_stem FROM resume_types WHERE is_active = 1 ORDER BY sort, id')
-    .all()
-    .map((row) => ({
-      slug: row.slug,
-      label: row.label,
-      description: row.description,
-      template: row.template_key,
-      fileStem: row.file_stem,
-    }));
+export async function listResumeTypes() {
+  const rows = await all(
+    'SELECT slug, label, description, template_key, file_stem FROM resume_types WHERE is_active = 1 ORDER BY sort, id'
+  );
+  return rows.map((row) => ({
+    slug: row.slug,
+    label: row.label,
+    description: row.description,
+    template: row.template_key,
+    fileStem: row.file_stem,
+  }));
 }
 
 /**
  * Compose one resume type. Returns null when the slug is unknown or inactive.
  */
-export function composeResume(typeSlug) {
-  db.exec('BEGIN DEFERRED');
-  try {
-    const type = db.prepare('SELECT * FROM resume_types WHERE slug = ? AND is_active = 1').get(typeSlug) ?? null;
-    if (!type) {
-      db.exec('COMMIT');
-      return null;
-    }
-    const settingsRow = db
-      .prepare("SELECT value_json FROM template_settings WHERE resume_type_id = ? AND key = 'layout'")
-      .get(type.id);
-    const sections = db
-      .prepare('SELECT * FROM resume_sections WHERE resume_type_id = ? AND visible = 1 ORDER BY sort, id')
-      .all(type.id)
-      .map((section) => ({ ...section, resume_type_id: type.id }));
-    const profile = loadProfile(type.id);
-    const composed = sections.map((section) => composeSection(section, type.id, profile));
+export async function composeResume(typeSlug) {
+  const results = await batchRead([
+    { sql: 'SELECT * FROM resume_types WHERE slug = ? AND is_active = 1', args: [typeSlug] },
+    'SELECT * FROM template_settings ORDER BY id',
+    'SELECT * FROM resume_sections ORDER BY resume_type_id, sort, id',
+    'SELECT * FROM resume_skill_groups ORDER BY resume_type_id, section_key, sort, id',
+    `SELECT gi.group_id, s.id, s.name
+       FROM resume_skill_group_items gi
+       JOIN resume_skill_items s ON s.id = gi.skill_id
+      ORDER BY gi.group_id, gi.sort, gi.id`,
+    'SELECT * FROM resume_visibility ORDER BY id',
+    'SELECT * FROM resume_overrides ORDER BY id',
+    'SELECT * FROM profile WHERE id = 1',
+    'SELECT platform, icon, url FROM social_links WHERE is_active = 1 ORDER BY sort, id',
+    'SELECT * FROM experiences ORDER BY sort, id',
+    'SELECT * FROM experience_bullets WHERE is_active = 1 ORDER BY experience_id, sort, id',
+    'SELECT experience_id, name FROM experience_tech ORDER BY experience_id, sort, id',
+    `SELECT w.*
+       FROM project_writeups w
+       JOIN projects p ON p.id = w.project_id
+      WHERE w.is_active = 1
+      ORDER BY w.sort, w.id`,
+    'SELECT writeup_id, name FROM project_writeup_tech ORDER BY writeup_id, sort, id',
+    `SELECT w.*, p.key AS project_key, p.id AS project_id
+       FROM personal_project_writeups w
+       JOIN personal_projects p ON p.id = w.personal_project_id
+      WHERE w.is_active = 1
+      ORDER BY w.sort, w.id`,
+    'SELECT writeup_id, name FROM personal_project_writeup_tech ORDER BY writeup_id, sort, id',
+    'SELECT * FROM personal_project_bullets WHERE is_active = 1 ORDER BY personal_project_id, sort, id',
+    'SELECT project_id, label, url FROM personal_project_links ORDER BY project_id, sort, id',
+    'SELECT * FROM educations WHERE is_active = 1 ORDER BY sort, id',
+    'SELECT * FROM certifications WHERE is_active = 1 ORDER BY sort, id',
+    'SELECT * FROM affiliations WHERE is_active = 1 ORDER BY sort, id',
+    'SELECT * FROM custom_items WHERE is_active = 1 ORDER BY section_id, sort, id',
+  ]);
 
-    const document = {
-      type: {
-        slug: type.slug,
-        label: type.label,
-        description: type.description,
-        templateKey: type.template_key,
-        templateVersion: type.template_version,
-        fileStem: type.file_stem,
-      },
-      settings: parseJson(settingsRow?.value_json, null),
-      profile,
-      sections: composed,
-      main: composed.filter((section) => section.region === 'main'),
-      sidebar: composed.filter((section) => section.region === 'sidebar'),
-    };
-    db.exec('COMMIT');
-    return document;
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
+  const type = results[0].rows[0] ?? null;
+  if (!type) return null;
+
+  const settingsRow =
+    results[1].rows.find(
+      (row) => row.resume_type_id === type.id && row.key === 'layout'
+    ) ?? null;
+  const sections = results[2].rows
+    .filter((section) => section.resume_type_id === type.id && section.visible === 1)
+    .map((section) => ({ ...section, resume_type_id: type.id }));
+  const snapshot = buildSnapshot(results);
+  const profile = loadProfile(snapshot, type.id);
+  const composed = sections.map((section) => composeSection(section, type.id, profile, snapshot));
+
+  return {
+    type: {
+      slug: type.slug,
+      label: type.label,
+      description: type.description,
+      templateKey: type.template_key,
+      templateVersion: type.template_version,
+      fileStem: type.file_stem,
+    },
+    settings: parseJson(settingsRow?.value_json, null),
+    profile,
+    sections: composed,
+    main: composed.filter((section) => section.region === 'main'),
+    sidebar: composed.filter((section) => section.region === 'sidebar'),
+  };
 }

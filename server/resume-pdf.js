@@ -247,27 +247,30 @@ export function renderResumePdf(data, section) {
 export function createResumeRouter({ getData = getSiteData } = {}) {
   const router = express.Router();
 
-  router.get('/:section', (req, res, next) => {
+  router.get('/:section', async (req, res, next) => {
     const { section } = req.params;
     if (!isResumeSection(section)) {
       res.status(404).json({ error: `Unknown resume section: ${section}` });
       return;
     }
 
-    const data = getData();
-    if (!data) {
-      res.status(503).json({ error: 'The configured database has no profile row. Check DB_PATH and the database contents.' });
-      return;
-    }
+    try {
+      const data = await getData();
+      if (!data) {
+        res
+          .status(503)
+          .json({ error: 'The configured database has no profile row. Check the database connection and contents.' });
+        return;
+      }
 
-    renderResumePdf(data, section)
-      .then((pdf) => {
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', `attachment; filename="${resumeFileName(data, section)}"`);
-        res.setHeader('Content-Length', pdf.length);
-        res.end(pdf);
-      })
-      .catch(next);
+      const pdf = await renderResumePdf(data, section);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${resumeFileName(data, section)}"`);
+      res.setHeader('Content-Length', pdf.length);
+      res.end(pdf);
+    } catch (error) {
+      next(error);
+    }
   });
 
   return router;

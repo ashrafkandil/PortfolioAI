@@ -32,7 +32,7 @@ const EXPECTED_PAGES = { ats: 3, full: 8, direct: 3 };
 const pdfs = new Map();
 async function pdfFor(slug) {
   if (!pdfs.has(slug)) {
-    pdfs.set(slug, await renderResumePdf(composeResume(slug)));
+    pdfs.set(slug, await renderResumePdf(await composeResume(slug)));
   }
   return pdfs.get(slug);
 }

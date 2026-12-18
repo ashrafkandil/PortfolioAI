@@ -30,7 +30,7 @@
 
 /* Phone transport: keep the cold-open stage cinematic, while giving playback
    and chapter selection controls enough room for touch. */
-@media(max-width:640px) and (min-height:501px),(max-height:500px) and (pointer:coarse){
+@media(max-width:640px),(max-height:500px) and (pointer:coarse){
   .studio{grid-template-rows:calc(50px + env(safe-area-inset-top,0px)) minmax(0,1fr) calc(112px + env(safe-area-inset-bottom,0px))}
   .topbar{padding:env(safe-area-inset-top,0px) 10px 0;gap:5px}
   .top-brand{min-width:0;font-size:clamp(16px,5vw,20px)}
@@ -39,11 +39,12 @@
   .sound-bars{width:40px;height:40px}
   .portfolio-button,.hire-button,.home-button{min-height:40px;margin-left:0;padding-inline:8px;font-size:10px}
   .portfolio-button{white-space:nowrap}
-  .stage-poster,.stage-video{object-fit:contain;object-position:center}
+  .stage-poster,.stage-video{object-fit:fill;object-position:center}
   .stage-video{z-index:1}
-  .stage-video-bg{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:blur(22px) brightness(.46) saturate(1.12);opacity:0;pointer-events:none}
-  .studio.film-started .stage-video-bg{opacity:1}
-  .opening-copy{left:6%;right:6%;bottom:5%;max-width:88%;max-height:75%;overflow-y:auto;overscroll-behavior:contain}
+  .scanlines{display:none}
+  .opening-copy,.chapter-copy{opacity:1;filter:none;text-shadow:0 2px 5px #000,0 0 16px #000}
+  .opening-copy *,.chapter-copy *{opacity:1;filter:none}
+  .opening-copy{left:6%;right:6%;top:auto;bottom:5%;transform:none;max-width:88%;max-height:75%;overflow-y:auto;overscroll-behavior:contain}
   .opening-copy h2{font-size:clamp(62px,18vw,96px)}
   .opening-statement{max-width:32ch;font-size:14px;line-height:1.45}
   .film-start{min-height:44px;margin-top:8px;padding:10px 0;font-size:10px}
@@ -77,7 +78,7 @@
   .chapter-timeline button:focus-visible{outline-offset:-3px}
 }
 
-@media(max-width:360px) and (min-height:501px){
+@media(max-width:360px){
   .home-button{display:none}
   .top-brand{font-size:16px}
   .topbar{padding-right:8px;padding-left:8px}

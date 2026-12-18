@@ -2,12 +2,8 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const video = $('journey-video');
-  const videoBg = $('journey-video-bg');
   const studio = $('studio');
   const seek = $('seek');
-  const phoneMedia = window.matchMedia(
-    '(max-width: 640px) and (min-height: 501px), (max-height: 500px) and (pointer: coarse)'
-  );
   let chapters = [];
   let chapterButtons = [];
   let copy = {};
@@ -24,39 +20,6 @@
     String(value ?? '').replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
   const total = () => (Number.isFinite(video.duration) && video.duration > 0 ? video.duration : durationSeconds);
 
-  function setupBackgroundVideo() {
-    if (!videoBg || !phoneMedia.matches) return;
-    if (!videoBg.getAttribute('src')) {
-      const source = video.getAttribute('src');
-      if (!source) return;
-      videoBg.muted = true;
-      videoBg.preload = 'auto';
-      videoBg.setAttribute('src', source);
-      videoBg.load();
-    }
-  }
-
-  function syncBackgroundVideo(force = false) {
-    if (!videoBg) return;
-    if (!phoneMedia.matches || !videoBg.getAttribute('src')) {
-      if (!videoBg.paused) videoBg.pause();
-      return;
-    }
-    const target = video.currentTime || 0;
-    if (force || Math.abs(videoBg.currentTime - target) > 0.2) {
-      try {
-        videoBg.currentTime = target;
-      } catch {}
-    }
-    if (video.playbackRate && videoBg.playbackRate !== video.playbackRate) {
-      videoBg.playbackRate = video.playbackRate;
-    }
-    if (!video.paused && !video.ended) {
-      if (videoBg.paused) videoBg.play().catch(() => {});
-    } else if (!videoBg.paused) {
-      videoBg.pause();
-    }
-  }
   const timecode = (time) => {
     const frames = Math.floor(Math.max(0, time) * 24);
     return [Math.floor(frames / 86400), Math.floor(frames / 1440) % 60, Math.floor(frames / 24) % 60, frames % 24]
@@ -205,7 +168,6 @@
       });
       setChapter(index);
     }
-    syncBackgroundVideo();
   }
 
   function showFilm() {
@@ -242,7 +204,6 @@
     );
     cancelAnimationFrame(animation);
     if (playing) animation = requestAnimationFrame(tick);
-    syncBackgroundVideo(true);
   }
 
   function tick() {
@@ -365,12 +326,6 @@
     applyCopy();
     renderTimeRuler();
     renderChapters();
-    setupBackgroundVideo();
-    phoneMedia.addEventListener?.('change', () => {
-      setupBackgroundVideo();
-      syncBackgroundVideo(true);
-    });
-    videoBg?.addEventListener('loadedmetadata', () => syncBackgroundVideo(true));
     fullscreenState();
     soundState();
     $('transport-scene').textContent = copyText('transport.coldOpenScene');

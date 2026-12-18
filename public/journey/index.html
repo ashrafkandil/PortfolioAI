@@ -3,31 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Ashraf Kandil — The Architect's Journey</title>
-  <meta name="description" content="Seven chapters. 54 seconds. Three decades of software engineering, architecture and applied AI.">
-  <meta name="theme-color" content="#090c0e">
-  <meta property="og:title" content="Ashraf Kandil — The Architect's Journey">
-  <meta property="og:description" content="Seven chapters through three decades of building software.">
+  <title></title>
+  <meta name="description" content="">
+  <meta name="theme-color" content="">
+  <meta property="og:title" content="">
+  <meta property="og:description" content="">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="fonts/barlow-condensed-900.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="posters/journey-workstation-refined.webp" as="image">
   <link rel="stylesheet" href="journey.css">
 </head>
 <body>
-  <main class="studio" id="studio" aria-label="The Architect's Journey film player" aria-busy="true" data-journey-label="stage.studioLabel">
+  <main class="studio" id="studio" aria-label="" aria-busy="true" data-journey-label="stage.studioLabel">
     <header class="topbar">
-      <button class="wordmark top-brand" id="return-entry" aria-label="Return to the cold open" data-journey-label="page.returnLabel" type="button"><span class="record-dot" aria-hidden="true"></span><span class="brand-first" data-journey-copy="page.brandFirst"></span><span class="brand-slash">/</span><span class="brand-last" data-journey-copy="page.brandLast"></span></button>
+      <button class="wordmark top-brand" id="return-entry" aria-label="" data-journey-label="page.returnLabel" type="button"><span class="record-dot" aria-hidden="true"></span><span class="brand-first" data-journey-copy="page.brandFirst"></span><span class="brand-slash">/</span><span class="brand-last" data-journey-copy="page.brandLast"></span></button>
       <p class="sequence"><span data-journey-copy="page.sequencePrefix"></span><strong data-journey-copy="page.sequenceName"></strong><span data-journey-copy="page.sequenceSuffix"></span></p>
       <div class="top-actions">
-        <button class="sound-bars" id="sound-toggle" type="button" aria-label="Turn sound off" aria-pressed="true" title="Sound (M)" data-journey-title="transport.soundTitle"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-        <a class="portfolio-button" href="/portfolio/#/home" aria-label="Explore portfolio" data-journey-label="page.portfolioLabel"><span class="portfolio-lead" data-journey-copy="page.portfolioLead"></span><span class="portfolio-tail" data-journey-copy="page.portfolioTail"></span></a>
+        <button class="sound-bars" id="sound-toggle" type="button" aria-label="" aria-pressed="true" title="" data-journey-title="transport.soundTitle"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+        <a class="portfolio-button" href="/portfolio/#/home" aria-label="" data-journey-label="page.portfolioLabel"><span class="portfolio-lead" data-journey-copy="page.portfolioLead"></span><span class="portfolio-tail" data-journey-copy="page.portfolioTail"></span></a>
         <a class="hire-button" href="/portfolio/#/contact" data-journey-copy="page.hireLabel"></a>
         <a class="home-button" href="/" data-journey-copy="page.homeLabel"></a>
       </div>
     </header>
 
-    <div class="stage" id="stage" tabindex="0" aria-label="Film. Space to play or pause." data-journey-label="stage.stageLabel">
+    <div class="stage" id="stage" tabindex="0" aria-label="" data-journey-label="stage.stageLabel">
       <img class="stage-poster" id="stage-poster" src="posters/journey-workstation-refined.webp" alt="" width="1920" height="1080" data-journey-alt="stage.posterAlt">
+      <video id="journey-video-bg" class="stage-video-bg" preload="none" muted playsinline aria-hidden="true" tabindex="-1"></video>
       <video id="journey-video" class="stage-video" preload="auto" playsinline muted src="media/the-architects-journey-54s-720p.mp4" aria-label="" data-journey-label="stage.videoLabel"></video>
       <div class="stage-shade" aria-hidden="true"></div>
       <div class="scanlines" aria-hidden="true"></div>
@@ -48,18 +49,18 @@
         <a id="chapter-link" href="/portfolio/#/about"></a>
       </div>
       <div class="loading-note" id="player-loading" role="status" hidden data-journey-copy="stage.loading"></div>
-      <div class="error-panel" id="player-error" role="alert" hidden><p id="player-error-title" data-journey-copy="stage.errorTitle">The film could not load.</p><button class="button" id="retry" type="button" data-journey-copy="stage.retry">TRY AGAIN</button><a id="player-error-link" href="/portfolio/#/home" data-journey-copy="stage.errorLink">Explore the portfolio ↗</a></div>
+      <div class="error-panel" id="player-error" role="alert" hidden><p id="player-error-title" data-journey-copy="stage.errorTitle"></p><button class="button" id="retry" type="button" data-journey-copy="stage.retry"></button><a id="player-error-link" href="/portfolio/#/home" data-journey-copy="stage.errorLink"></a></div>
       <p class="sr-only" id="chapter-live" aria-live="polite"></p>
     </div>
 
     <footer class="editor" aria-label="Film timeline" data-journey-label="transport.timelineLabel">
       <div class="transport">
-        <div class="transport-main"><button id="play-toggle" class="play-toggle" type="button" aria-label="Play the film"></button><output id="time-display" aria-label="Current time" data-journey-label="transport.timeLabel">00:00:00:00</output></div>
-        <div class="transport-meta"><span id="transport-scene"></span><button id="restart" type="button" aria-label="Restart the film" title="Restart" data-journey-label="transport.restartLabel" data-journey-title="transport.restartTitle" data-journey-copy="transport.restartGlyph"></button><button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Fullscreen (F)" data-journey-title="transport.fullscreenTitle" data-journey-copy="transport.fullscreenGlyph"></button><button id="mute-toggle" class="transport-mute" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute (M)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="sound-waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/><path class="sound-muted" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button></div>
+        <div class="transport-main"><button id="play-toggle" class="play-toggle" type="button" aria-label=""></button><output id="time-display" aria-label="" data-journey-label="transport.timeLabel"></output></div>
+        <div class="transport-meta"><span id="transport-scene"></span><button id="restart" type="button" aria-label="" title="" data-journey-label="transport.restartLabel" data-journey-title="transport.restartTitle" data-journey-copy="transport.restartGlyph"></button><button id="fullscreen" type="button" aria-label="" title="" data-journey-title="transport.fullscreenTitle" data-journey-copy="transport.fullscreenGlyph"></button><button id="mute-toggle" class="transport-mute" type="button" aria-label="" aria-pressed="false" title=""><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="sound-waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/><path class="sound-muted" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button></div>
       </div>
       <div class="tracks">
         <div class="time-ruler" id="time-ruler" aria-hidden="true"></div>
-        <input id="seek" class="seek" type="range" min="0" max="54" step="0.05" value="0" aria-label="Seek through the film" data-journey-label="transport.seekLabel" aria-valuetext="0 seconds of 54 seconds">
+        <input id="seek" class="seek" type="range" min="0" max="0" step="0.05" value="0" aria-label="" data-journey-label="transport.seekLabel" aria-valuetext="">
         <div class="title-track" id="title-track" aria-hidden="true"></div>
         <nav class="chapter-timeline" id="chapter-timeline" aria-label="Film chapters" data-journey-label="transport.chaptersLabel"></nav>
         <div class="audio-track" aria-hidden="true"></div>

@@ -83,13 +83,15 @@ export default function App() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <Navbar
-        siteName={data?.profile.siteName ?? 'Portfolio'}
-        image={data?.profile.image}
-        active={view}
-        onNavigate={navigate}
-        navLinks={data?.navLinks}
-      />
+      {data && (
+        <Navbar
+          siteName={data.profile.siteName}
+          image={data.profile.image}
+          active={view}
+          onNavigate={navigate}
+          navLinks={data.navLinks}
+        />
+      )}
       {data && error && (
         <p className="data-refresh-warning" role="status">
           Live data refresh failed: {error}. Showing the last loaded content and retrying.

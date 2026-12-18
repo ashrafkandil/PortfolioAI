@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -14,7 +14,35 @@ afterEach(() => {
 });
 
 describe('database seeding', () => {
-  it('adds the philosophy quote to legacy profiles and preserves later database edits', async () => {
+  it.each([
+    { name: 'production', mode: 'production', vercel: '', url: '', token: '', entry: './server/db.js' },
+    { name: 'Vercel', mode: 'test', vercel: '1', url: '', token: '', entry: './server/db.js' },
+    { name: 'missing token', mode: 'production', vercel: '', url: 'libsql://example.turso.io', token: '', entry: './server/db.js' },
+    { name: 'missing URL', mode: 'production', vercel: '', url: '', token: 'test-token', entry: './server/db.js' },
+    { name: 'npm start entry point', mode: 'test', vercel: '', url: '', token: '', entry: './scripts/start.mjs' },
+  ])('requires Turso for $name even when a local path is configured', ({ mode, vercel, url, token, entry }) => {
+    const env = {
+      ...process.env,
+      NODE_ENV: mode,
+      VERCEL: vercel,
+      DB_PATH: path.join(os.tmpdir(), 'portfolio-production-must-use-turso.db'),
+      TURSO_DATABASE_URL: url,
+      TURSO_AUTH_TOKEN: token,
+    };
+    const result = spawnSync(process.execPath, [
+      '--input-type=module',
+      '-e',
+      `import(${JSON.stringify(entry)})`,
+    ], {
+      cwd: repositoryRoot,
+      env,
+      encoding: 'utf8',
+    });
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Turso is required in the deployed runtime');
+  });
+
+  it('does not add fallback copy to migrated profiles and preserves later database edits', async () => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolioai-philosophy-test-'));
     const env = { ...process.env, DB_PATH: path.join(tempDir, 'portfolio.db') };
     const run = (args) => execFileSync(process.execPath, args, {
@@ -32,7 +60,7 @@ describe('database seeding', () => {
     script("import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(process.env.DB_PATH); db.exec('ALTER TABLE profile DROP COLUMN engineering_philosophy'); db.prepare('UPDATE profile SET name = ? WHERE id = 1').run('Existing Profile'); db.close();");
     const migrated = await readProfile();
     expect(migrated.name).toBe('Existing Profile');
-    expect(migrated.engineeringPhilosophy).toBe('AI engineering is software engineering with powerful existing tools—used to build reliable products that turn intelligence into real-world value.');
+    expect(migrated.engineeringPhilosophy).toBe('');
 
     script("import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(process.env.DB_PATH); db.prepare('UPDATE profile SET engineering_philosophy = ? WHERE id = 1').run('Build dependable products, then keep improving them.'); db.close();");
     expect(run(['server/seed.js'])).toContain('leaving it untouched');
@@ -84,7 +112,7 @@ describe('database seeding', () => {
     ).toBe('External IDE Edit');
   });
 
-  it('seeds journey tables, backfills older databases and preserves database edits', () => {
+  it('seeds Journey only when explicitly requested and never backfills it on startup', () => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolioai-journey-test-'));
     const env = { ...process.env, DB_PATH: path.join(tempDir, 'portfolio.db') };
     const run = (args) =>
@@ -97,7 +125,7 @@ describe('database seeding', () => {
     const readJourney = () =>
       JSON.parse(
         script(
-          "import { getJourneyData } from './server/db.js'; console.log(JSON.stringify(await getJourneyData()));"
+          "import { getJourneyData } from './server/db.js'; console.log(JSON.stringify(await getJourneyData() ?? null));"
         )
       );
 
@@ -111,12 +139,9 @@ describe('database seeding', () => {
     script(
       "import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(process.env.DB_PATH); db.exec('DROP TABLE journey_chapters; DROP TABLE journey_copy; DROP TABLE journey_settings;'); db.close();"
     );
-    expect(readJourney().chapters).toHaveLength(7);
+    expect(readJourney()).toBeNull();
 
-    script(
-      "import { DatabaseSync } from 'node:sqlite'; const db = new DatabaseSync(process.env.DB_PATH); db.prepare(\"UPDATE journey_copy SET text = ? WHERE key = 'opening.playLabel'\").run('▶ WATCH THE FILM'); db.close();"
-    );
     expect(run(['server/seed.js'])).toContain('leaving it untouched');
-    expect(readJourney().copy['opening.playLabel']).toBe('▶ WATCH THE FILM');
+    expect(readJourney()).toBeNull();
   });
 });

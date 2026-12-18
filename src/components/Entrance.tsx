@@ -1,43 +1,66 @@
+import { useEffect } from 'react';
 import { useSiteData } from '../hooks/useSiteData';
 import Footer from './Footer';
 import './Entrance.css';
 
 export default function Entrance() {
-  const { data } = useSiteData();
+  const { data, loading, error } = useSiteData();
+
+  useEffect(() => {
+    if (!data?.siteMeta) return;
+    document.title = data.siteMeta.seoTitle;
+    const setMeta = (selector: string, content: string) => {
+      const element = document.querySelector<HTMLMetaElement>(selector);
+      if (element) element.content = content;
+    };
+    setMeta('meta[name="description"]', data.siteMeta.seoDescription);
+    setMeta('meta[property="og:title"]', data.siteMeta.ogTitle);
+    setMeta('meta[property="og:description"]', data.siteMeta.ogDescription);
+    setMeta('meta[property="og:url"]', data.siteMeta.ogUrl);
+    setMeta('meta[name="theme-color"]', data.siteMeta.themeColor);
+  }, [data?.siteMeta]);
 
   return (
     <div className="entrance">
       <header className="entrance-header">
         <div className="entrance-wordmark">
-          <span className="entrance-mark" aria-hidden="true">AK</span>
-          <span>Ashraf Kandil</span>
+          <span className="entrance-mark" aria-hidden="true">
+            {data?.profile.name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join('').toUpperCase()}
+          </span>
+          {data?.profile.name}
         </div>
       </header>
 
       <main className="entrance-main" id="main">
-        <section className="entrance-hero" aria-labelledby="entrance-title">
-          <div className="entrance-copy">
-            <p className="entrance-kicker">Software engineering · Architecture · AI</p>
-            <h1 id="entrance-title">Engineering systems.<br /><span>Designing intelligence.</span></h1>
-            <p className="entrance-summary">
-              A career building enterprise software, platforms and intelligent products.
-            </p>
-            <div className="entrance-actions">
-              <a className="entrance-button entrance-button-primary" href="/portfolio/#/home">
-                View portfolio <span aria-hidden="true">→</span>
-              </a>
-              <a className="entrance-button entrance-button-secondary" href="/journey/">
-                Explore my journey <span aria-hidden="true">↗</span>
-              </a>
+        {data ? (
+          <section className="entrance-hero" aria-labelledby="entrance-title">
+            <div className="entrance-copy">
+              <p className="entrance-kicker">{data.profile.role}</p>
+              <h1 id="entrance-title">{data.profile.name}</h1>
+              <p className="entrance-summary">{data.profile.tagline}</p>
+              <div className="entrance-actions">
+                <a className="entrance-button entrance-button-primary" href="/portfolio/#/home">
+                  View portfolio <span aria-hidden="true">→</span>
+                </a>
+                <a className="entrance-button entrance-button-secondary" href="/journey/">
+                  Explore my journey <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </div>
-          </div>
 
-          <div className="entrance-visual">
-            <div className="entrance-portrait-frame">
-              <img src="/images/Me_1.png" alt="Ashraf Kandil" width="800" height="1067" fetchPriority="high" />
-            </div>
-          </div>
-        </section>
+            {data.profile.image && (
+              <div className="entrance-visual">
+                <div className="entrance-portrait-frame">
+                  <img src={data.profile.image} alt={data.profile.name} width="800" height="1067" fetchPriority="high" />
+                </div>
+              </div>
+            )}
+          </section>
+        ) : (
+          <p className="data-status" role={error ? 'alert' : 'status'}>
+            {error ? `Could not load site data: ${error}` : loading ? 'Loading site data…' : ''}
+          </p>
+        )}
 
         {data?.profile.engineeringPhilosophy?.trim() && (
           <section className="entrance-philosophy" aria-labelledby="philosophy-title">

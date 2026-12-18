@@ -2,26 +2,26 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createClient as createWebClient } from '@libsql/client/web';
-import seedSource from './seed-data.json' with { type: 'json' };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const DEFAULT_ENGINEERING_PHILOSOPHY = 'AI engineering is software engineering with powerful existing tools—used to build reliable products that turn intelligence into real-world value.';
-
 // Database configuration.
 //
-// Production (Vercel and hosted deployments) uses Turso when TURSO_DATABASE_URL
-// and TURSO_AUTH_TOKEN are set. Local development and tests use a SQLite file:
-// DB_PATH overrides the default server/data/portfolio.db, so tests and
-// maintenance scripts never touch the hosted database by accident.
+// Deployed runtime uses Turso. Local development, tests and explicit maintenance
+// scripts can use a SQLite file through DB_PATH.
 //
-// Once configured, the database is the single source of truth. Nothing in the
-// running site falls back to seed-data.json when a query fails or a row is
-// missing; seed-data.json is only used to bootstrap an empty database and for
-// the one-time Journey backfill on databases created before those tables.
 const explicitDbPath = process.env.DB_PATH?.trim();
 const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
-const useTurso = !explicitDbPath && Boolean(tursoUrl);
+const tursoAuthToken = process.env.TURSO_AUTH_TOKEN?.trim();
+const requiresTurso = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
+
+if (requiresTurso && (!tursoUrl || !tursoAuthToken)) {
+  throw new Error(
+    'Turso is required in the deployed runtime. Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN.'
+  );
+}
+
+const useTurso = requiresTurso ? true : !explicitDbPath && Boolean(tursoUrl && tursoAuthToken);
 
 export const dbPath = useTurso
   ? null
@@ -32,12 +32,6 @@ export const databaseLocation = useTurso ? tursoUrl : dbPath;
 export const isRemoteDatabase = useTurso;
 
 if (!useTurso) {
-  if (process.env.VERCEL === '1' && !explicitDbPath) {
-    throw new Error(
-      'TURSO_DATABASE_URL is not set. Vercel Functions cannot use a local SQLite file; ' +
-        'set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in the Vercel project environment variables.'
-    );
-  }
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 }
 
@@ -49,7 +43,7 @@ const localClient = useTurso ? null : await import('@libsql/client');
 export const db = useTurso
   ? createWebClient({
       url: tursoUrl,
-      authToken: process.env.TURSO_AUTH_TOKEN?.trim() || undefined,
+      authToken: tursoAuthToken,
     })
   : localClient.createClient({ url: pathToFileURL(dbPath).href, timeout: 5000 });
 
@@ -94,24 +88,24 @@ CREATE TABLE IF NOT EXISTS profile (
   short_bio TEXT NOT NULL DEFAULT '',
   sidebar_title TEXT NOT NULL DEFAULT '',
   sidebar_subtitle TEXT NOT NULL DEFAULT '',
-  engineering_philosophy TEXT NOT NULL DEFAULT '${DEFAULT_ENGINEERING_PHILOSOPHY}',
+  engineering_philosophy TEXT NOT NULL DEFAULT '',
   image TEXT NOT NULL DEFAULT '',
   avatar_image TEXT NOT NULL DEFAULT '',
   email TEXT NOT NULL DEFAULT '',
   phone TEXT NOT NULL DEFAULT '',
   location TEXT NOT NULL DEFAULT '',
   form_endpoint TEXT NOT NULL DEFAULT '',
-  contact_title TEXT NOT NULL DEFAULT 'Get In Touch',
-  contact_intro TEXT NOT NULL DEFAULT "I'm always open to discussing new projects, creative ideas, or opportunities to be part of your vision.",
-  contact_form_title TEXT NOT NULL DEFAULT 'Send Me a Message',
-  contact_form_name_placeholder TEXT NOT NULL DEFAULT 'Your Name',
-  contact_form_email_placeholder TEXT NOT NULL DEFAULT 'Your Email',
-  contact_form_message_placeholder TEXT NOT NULL DEFAULT 'Your Message',
-  contact_form_submit_text TEXT NOT NULL DEFAULT 'Send Message',
-  contact_form_sending_text TEXT NOT NULL DEFAULT 'Sending...',
-  contact_form_success_text TEXT NOT NULL DEFAULT 'Thank you, {name}! Your message has been sent.',
-  contact_form_error_text TEXT NOT NULL DEFAULT 'Something went wrong. Please try again or email me directly.',
-  contact_form_mailto_success TEXT NOT NULL DEFAULT 'Your email client should open with the message pre-filled.'
+  contact_title TEXT NOT NULL DEFAULT '',
+  contact_intro TEXT NOT NULL DEFAULT '',
+  contact_form_title TEXT NOT NULL DEFAULT '',
+  contact_form_name_placeholder TEXT NOT NULL DEFAULT '',
+  contact_form_email_placeholder TEXT NOT NULL DEFAULT '',
+  contact_form_message_placeholder TEXT NOT NULL DEFAULT '',
+  contact_form_submit_text TEXT NOT NULL DEFAULT '',
+  contact_form_sending_text TEXT NOT NULL DEFAULT '',
+  contact_form_success_text TEXT NOT NULL DEFAULT '',
+  contact_form_error_text TEXT NOT NULL DEFAULT '',
+  contact_form_mailto_success TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS site_meta (
@@ -121,7 +115,7 @@ CREATE TABLE IF NOT EXISTS site_meta (
   og_title TEXT NOT NULL DEFAULT '',
   og_description TEXT NOT NULL DEFAULT '',
   og_url TEXT NOT NULL DEFAULT '',
-  theme_color TEXT NOT NULL DEFAULT '#0a0a0a'
+  theme_color TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS nav_links (
@@ -275,8 +269,8 @@ CREATE TABLE IF NOT EXISTS journey_settings (
   description TEXT NOT NULL DEFAULT '',
   og_title TEXT NOT NULL DEFAULT '',
   og_description TEXT NOT NULL DEFAULT '',
-  theme_color TEXT NOT NULL DEFAULT '#090c0e',
-  duration_seconds REAL NOT NULL DEFAULT 54
+  theme_color TEXT NOT NULL DEFAULT '',
+  duration_seconds REAL NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS journey_copy (
@@ -627,8 +621,8 @@ export function journeyInsertStatements(journey) {
         settings.description ?? '',
         settings.ogTitle ?? '',
         settings.ogDescription ?? '',
-        settings.themeColor ?? '#090c0e',
-        settings.durationSeconds ?? 54,
+        settings.themeColor ?? '',
+        settings.durationSeconds ?? 0,
       ]
     ),
   ];
@@ -661,16 +655,6 @@ export function journeyInsertStatements(journey) {
   return statements;
 }
 
-/**
- * Insert the initial Journey player content. Used by seed.js and by the
- * one-time backfill below for databases created before the journey tables.
- */
-export async function insertJourneyContent(journey) {
-  const statements = journeyInsertStatements(journey);
-  if (statements.length === 0) return;
-  await db.batch(statements, 'write');
-}
-
 async function migrateDatabase() {
   await db.batch(schemaStatements.map((sql) => statement(sql)), 'write');
 
@@ -685,8 +669,6 @@ async function migrateDatabase() {
     'PRAGMA table_info(resume_sections)',
     'PRAGMA table_info(resume_visibility)',
     'PRAGMA table_info(resume_overrides)',
-    'SELECT 1 AS found FROM profile WHERE id = 1',
-    'SELECT 1 AS found FROM journey_settings WHERE id = 1',
   ]);
 
   const hasColumn = (index, name) => results[index].rows.some((column) => column.name === name);
@@ -723,13 +705,12 @@ async function migrateDatabase() {
   for (const column of newProfileColumns) {
     if (!hasColumn(1, column)) addColumn('profile', column, "TEXT NOT NULL DEFAULT ''");
   }
-  // Existing profiles receive the initial quote only when the column is added.
-  // Later edits, including an empty quote, remain database-owned.
+  // Add the editorial field empty; all displayed copy must be explicitly stored.
   if (!hasColumn(1, 'engineering_philosophy')) {
     addColumn(
       'profile',
       'engineering_philosophy',
-      `TEXT NOT NULL DEFAULT '${DEFAULT_ENGINEERING_PHILOSOPHY}'`
+      "TEXT NOT NULL DEFAULT ''"
     );
   }
 
@@ -778,22 +759,6 @@ async function migrateDatabase() {
     }
     await execute(`DROP TABLE ${table}`);
     await db.batch(schemaStatements.map((sql) => statement(sql)), 'write');
-  }
-
-  // Populated databases created before the journey tables get their initial
-  // content once. After that the database owns edits, like every other table.
-  const hasProfile = Boolean(results[8].rows[0]);
-  const hasJourneySettings = Boolean(results[9].rows[0]);
-  if (hasProfile && !hasJourneySettings && seedSource.journey) {
-    try {
-      await insertJourneyContent(seedSource.journey);
-    } catch (error) {
-      // Two serverless instances can cold-start together; the batch is atomic,
-      // so the loser simply sees the winner's rows already in place.
-      if (!/UNIQUE constraint failed|SQLITE_CONSTRAINT/i.test(String(error?.message ?? error))) {
-        throw error;
-      }
-    }
   }
 }
 

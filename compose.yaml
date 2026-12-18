@@ -6,6 +6,5 @@ services:
       - "${HOST_PORT:-3001}:3001"
     environment:
       PORT: "3001"
-      DB_PATH: /data/portfolio.db
-    volumes:
-      - ./deployment-data:/data
+      TURSO_DATABASE_URL: ${TURSO_DATABASE_URL:?Set TURSO_DATABASE_URL}
+      TURSO_AUTH_TOKEN: ${TURSO_AUTH_TOKEN:?Set TURSO_AUTH_TOKEN}

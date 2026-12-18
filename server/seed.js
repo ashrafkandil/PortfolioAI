@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { db, DEFAULT_ENGINEERING_PHILOSOPHY, journeyInsertStatements } from './db.js';
+import { db, journeyInsertStatements } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const source = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed-data.json'), 'utf8'));
@@ -52,9 +52,8 @@ const first = async (sql, args = []) => (await run(sql, args)).rows[0] ?? null;
 
 try {
   // Serialize against other seed processes and external database writers while
-  // checking whether the tables this seed owns already contain data. Journey
-  // tables are populated by db.js for existing databases too, so they do not
-  // decide whether the portfolio content has already been seeded.
+  // checking whether the portfolio tables already contain data. Existing
+  // portfolios are left untouched, including any missing Journey rows.
   let hasSeedData = false;
   for (const table of contentTables) {
     if (await first(`SELECT 1 AS found FROM ${table} LIMIT 1`)) {
@@ -75,14 +74,16 @@ try {
   }
 
   await run(
-    `INSERT INTO profile (id, site_name, name, role, tagline, short_bio, image, avatar_image, email, phone, location, form_endpoint, contact_title, contact_intro, contact_form_title, contact_form_name_placeholder, contact_form_email_placeholder, contact_form_message_placeholder, contact_form_submit_text, contact_form_sending_text, contact_form_success_text, contact_form_error_text, contact_form_mailto_success, engineering_philosophy)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO profile (id, site_name, name, role, tagline, short_bio, sidebar_title, sidebar_subtitle, image, avatar_image, email, phone, location, form_endpoint, contact_title, contact_intro, contact_form_title, contact_form_name_placeholder, contact_form_email_placeholder, contact_form_message_placeholder, contact_form_submit_text, contact_form_sending_text, contact_form_success_text, contact_form_error_text, contact_form_mailto_success, engineering_philosophy)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       source.profile.siteName ?? 'Portfolio',
       source.profile.name,
       source.profile.role,
       source.profile.tagline ?? '',
       source.profile.shortBio ?? '',
+      source.profile.sidebarTitle ?? '',
+      source.profile.sidebarSubtitle ?? '',
       source.profile.image ?? '',
       source.profile.avatarImage ?? '',
       source.profile.email ?? '',
@@ -101,7 +102,7 @@ try {
       source.profile.contactFormSuccessText ?? 'Thank you, {name}! Your message has been sent.',
       source.profile.contactFormErrorText ?? 'Something went wrong. Please try again or email me directly.',
       source.profile.contactFormMailtoSuccess ?? 'Your email client should open with the message pre-filled.',
-      source.profile.engineeringPhilosophy ?? DEFAULT_ENGINEERING_PHILOSOPHY,
+      source.profile.engineeringPhilosophy ?? '',
     ]
   );
 

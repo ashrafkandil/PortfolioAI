@@ -20,6 +20,7 @@ export function createApp({ distDir } = {}) {
   app.use(express.json());
 
   app.get('/api/site-data', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
     const data = await getSiteData();
     if (!data) {
       res
@@ -38,11 +39,12 @@ export function createApp({ distDir } = {}) {
   });
 
   app.get('/api/journey', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
     const data = await getJourneyData();
     if (!data) {
       res
         .status(503)
-        .json({ error: 'The configured database has no journey content. Add the Journey rows or run the seed script.' });
+        .json({ error: 'The configured database has no Journey content.' });
       return;
     }
     res.json(data);

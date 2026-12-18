@@ -17,16 +17,17 @@ sound enabled; its copy and chapters are loaded from the database on each open.
 
 ## Database
 
-The database is the single source of truth at runtime; the running site never
-falls back to `seed-data.json` or hardcoded content when a query fails or a row
-is missing. `seed-data.json` only bootstraps an empty database (and performs the
-one-time Journey backfill for older databases).
+Turso is the only database used by deployed runtimes. `TURSO_DATABASE_URL` and
+`TURSO_AUTH_TOKEN` are required in production and on Vercel; `DB_PATH` cannot
+override them. Local development and tests may use SQLite through `DB_PATH`, or
+Turso when both Turso settings are present. With neither configured, local
+development uses `server/data/portfolio.db`.
 
-`server/db.js` selects its target in this order:
-
-1. `DB_PATH` - a local SQLite file (tests, offline development, maintenance).
-2. `TURSO_DATABASE_URL` (with `TURSO_AUTH_TOKEN`) - hosted Turso/libSQL.
-3. Default local file `server/data/portfolio.db`.
+Startup initializes and migrates the schema only. It does not seed profile or
+Journey content, read `seed-data.json`, or backfill missing rows. The browser
+loads portfolio and Journey content from database APIs with cache disabled.
+`npm run seed` remains an explicit maintenance action for populating a local
+database, not part of the site runtime.
 
 Turso is the production database because Vercel Functions have an ephemeral
 filesystem and cannot keep writes in a local SQLite file. Hosted Turso uses the
@@ -61,10 +62,10 @@ or Vite port is occupied, it chooses a free port for that service; all frontend
 API requests still use the same origin. Set `PORT` or `VITE_PORT` when you need
 specific starting ports.
 
-`npm run dev` and `npm start` load `.env` when it exists. To develop against the
-local SQLite file while Turso credentials are present in `.env`, set `DB_PATH`
-as well (`DB_PATH` takes precedence over Turso). Copy `.env.example` to `.env`
-and fill in only what you need. Never commit `.env` or tokens.
+`npm run dev` and `npm start` load `.env` when it exists. To develop against
+local SQLite, set `DB_PATH`; for a local production-style run, configure both
+Turso values. Copy `.env.example` to `.env` and fill in only what you need.
+Never commit `.env` or tokens.
 
 ## Vercel deployment
 
@@ -78,8 +79,8 @@ The repository is configured for a single Vercel project:
   listener and no static middleware; Vercel serves `dist/` from its CDN).
 - `server/index.js` remains the local Node listener, adding `express.static` and
   the SPA fallback for self-hosted deployments.
-- `server/db.js` connects to Turso when `TURSO_DATABASE_URL` is set; Vercel
-  Functions do not need a writable disk.
+- `server/db.js` requires Turso credentials in production; Vercel Functions do
+  not need a writable disk.
 - `server/fonts/` is included in the function bundle for the resume PDF
   templates via `functions["api/index.js"].includeFiles`.
 
@@ -96,10 +97,10 @@ Deploy steps:
 3. Deploy. Check `/api/health`, `/api/site-data`, `/api/journey`,
    `/api/resumes`, and `/journey/` on the deployment URL.
 
-Do not set `DB_PATH` in Vercel: the filesystem is ephemeral, and `DB_PATH` takes
-precedence over Turso. Do not commit `.env`; configure secrets in Vercel.
+Do not set `DB_PATH` in Vercel. The deployed runtime always uses Turso. Do not
+commit `.env`; configure secrets in Vercel.
 
-## Node host with persistent storage
+## Node host
 
 Use Node.js 22.12 or newer (Node 24 is recommended). From the repository root:
 
@@ -108,52 +109,36 @@ npm ci
 npm run build
 ```
 
-For a self-hosted Node deployment, either point `TURSO_DATABASE_URL` and
-`TURSO_AUTH_TOKEN` at Turso, or set `PORT` and `DB_PATH` to a file on a
-persistent volume. Transfer a consistent backup of the current database to that
-path so existing content and all three resume formats are preserved:
+For a self-hosted Node deployment, set `TURSO_DATABASE_URL` and
+`TURSO_AUTH_TOKEN` along with `PORT`:
 
 ```sh
-npm run db:backup
 npm start
 ```
 
-`db:backup` prints the snapshot path. Copy that snapshot to the host's `DB_PATH`
-before `npm start`; do not copy a live SQLite file while its WAL may contain
-committed edits. `npm run seed` is only for a new empty site's bootstrap content;
-it does not recreate the current resume database. Do not store the live database
-in a temporary deployment directory.
+`npm start` enables production mode and uses the configured Turso database directly.
+`npm run seed` is a
+separate, explicit maintenance command and is not run by the website.
 
 ## Container deployment
 
 The included `Dockerfile` builds the frontend and runs the Express API in one
-image. It excludes local environment files, databases, and backups. By default
-the container reads the local SQLite file under `/data`; you can instead pass
-`TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to use Turso.
+image. Production containers require `TURSO_DATABASE_URL` and
+`TURSO_AUTH_TOKEN`; the Compose file reads them from the environment.
 
-1. Run `npm run db:backup` and note the snapshot path printed by the command.
-2. Create `deployment-data/` and copy that snapshot into it as `portfolio.db`.
-3. Run `docker compose up --build -d`.
-4. Open `http://localhost:3001/`.
+1. Set both Turso variables in `.env` or the container environment.
+2. Run `docker compose up --build -d`.
+3. Open `http://localhost:3001/`.
 
-The sample Compose configuration mounts `deployment-data/` into `/data`; make
-that directory writable by the container's `node` user (UID 1000 on Linux).
-For another host, build the same image, mount persistent storage at `/data`,
-and route the public domain to the container's HTTP port. Configure HTTPS at
-the host's reverse proxy. Optional avatar credentials remain server environment
-variables; they are not frontend build values.
+For another host, pass the Turso credentials and route the public domain to the
+container's HTTP port. Configure HTTPS at the host's reverse proxy. Optional
+avatar credentials remain server environment variables; they are not frontend
+build values.
 
-Back up the database before a release. For Turso, use Turso's own backup/dump
-tooling; for local SQLite, `npm run db:backup`. To roll back application code,
-run the previous image against the same persistent database or Turso target.
-The engineering philosophy section adds a defaulted
-`profile.engineering_philosophy` column on startup. Existing profile content
-remains intact, and later starts preserve edits to the quote.
+Back up the database before a release using Turso's backup/dump tooling. To roll
+back application code, run the previous image against the same Turso database.
 
 ## Provider requirements
 
-The app runs either as a single Node service with durable storage for SQLite or
-as Vercel Functions backed by Turso (hosted libSQL). Any serverless provider
-with an ephemeral filesystem needs a hosted database such as Turso; local
-SQLite files cannot persist writes there. The Compose configuration validates
-locally. The Node build, API, media delivery, and browser checks passed.
+The deployed app runs as a Node service or Vercel Functions backed by Turso
+(hosted libSQL). SQLite remains available for local development and tests only.

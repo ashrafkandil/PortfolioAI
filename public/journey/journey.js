@@ -2,12 +2,16 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const video = $('journey-video');
+  const videoBg = $('journey-video-bg');
   const studio = $('studio');
   const seek = $('seek');
+  const phoneMedia = window.matchMedia(
+    '(max-width: 640px) and (min-height: 501px), (max-height: 500px) and (pointer: coarse)'
+  );
   let chapters = [];
   let chapterButtons = [];
   let copy = {};
-  let durationSeconds = 54;
+  let durationSeconds = 0;
   let initialized = false;
   let started = false;
   let active = -1;
@@ -15,10 +19,44 @@
   let animation = 0;
   let pendingSeek = null;
 
-  const copyText = (key, fallback = '') => copy[key] ?? fallback;
+  const copyText = (key) => copy[key] ?? '';
   const template = (value, values) =>
     String(value ?? '').replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
   const total = () => (Number.isFinite(video.duration) && video.duration > 0 ? video.duration : durationSeconds);
+
+  function setupBackgroundVideo() {
+    if (!videoBg || !phoneMedia.matches) return;
+    if (!videoBg.getAttribute('src')) {
+      const source = video.getAttribute('src');
+      if (!source) return;
+      videoBg.muted = true;
+      videoBg.preload = 'auto';
+      videoBg.setAttribute('src', source);
+      videoBg.load();
+    }
+  }
+
+  function syncBackgroundVideo(force = false) {
+    if (!videoBg) return;
+    if (!phoneMedia.matches || !videoBg.getAttribute('src')) {
+      if (!videoBg.paused) videoBg.pause();
+      return;
+    }
+    const target = video.currentTime || 0;
+    if (force || Math.abs(videoBg.currentTime - target) > 0.2) {
+      try {
+        videoBg.currentTime = target;
+      } catch {}
+    }
+    if (video.playbackRate && videoBg.playbackRate !== video.playbackRate) {
+      videoBg.playbackRate = video.playbackRate;
+    }
+    if (!video.paused && !video.ended) {
+      if (videoBg.paused) videoBg.play().catch(() => {});
+    } else if (!videoBg.paused) {
+      videoBg.pause();
+    }
+  }
   const timecode = (time) => {
     const frames = Math.floor(Math.max(0, time) * 24);
     return [Math.floor(frames / 86400), Math.floor(frames / 1440) % 60, Math.floor(frames / 24) % 60, frames % 24]
@@ -28,26 +66,22 @@
 
   function applyCopy() {
     document.querySelectorAll('[data-journey-copy]').forEach((element) => {
-      const value = copy[element.dataset.journeyCopy];
-      if (value !== undefined) element.textContent = value;
+      element.textContent = copyText(element.dataset.journeyCopy);
     });
     document.querySelectorAll('[data-journey-label]').forEach((element) => {
-      const value = copy[element.dataset.journeyLabel];
-      if (value !== undefined) element.setAttribute('aria-label', value);
+      element.setAttribute('aria-label', copyText(element.dataset.journeyLabel));
     });
     document.querySelectorAll('[data-journey-title]').forEach((element) => {
-      const value = copy[element.dataset.journeyTitle];
-      if (value !== undefined) element.setAttribute('title', value);
+      element.setAttribute('title', copyText(element.dataset.journeyTitle));
     });
     document.querySelectorAll('[data-journey-alt]').forEach((element) => {
-      const value = copy[element.dataset.journeyAlt];
-      if (value !== undefined) element.setAttribute('alt', value);
+      element.setAttribute('alt', copyText(element.dataset.journeyAlt));
     });
   }
 
   function applyMeta(meta) {
     if (!meta) return;
-    if (meta.title) document.title = meta.title;
+    document.title = meta.title ?? '';
     const set = (selector, value) => {
       if (value === undefined || value === null) return;
       const element = document.querySelector(selector);
@@ -171,6 +205,7 @@
       });
       setChapter(index);
     }
+    syncBackgroundVideo();
   }
 
   function showFilm() {
@@ -207,6 +242,7 @@
     );
     cancelAnimationFrame(animation);
     if (playing) animation = requestAnimationFrame(tick);
+    syncBackgroundVideo(true);
   }
 
   function tick() {
@@ -321,11 +357,20 @@
     chapters = Array.isArray(data.chapters) ? data.chapters : [];
     copy = data.copy ?? {};
     const seconds = Number(data.meta?.durationSeconds);
-    durationSeconds = Number.isFinite(seconds) && seconds > 0 ? seconds : 54;
+    if (!Number.isFinite(seconds) || seconds <= 0) {
+      throw new Error('Journey duration is missing from the database.');
+    }
+    durationSeconds = seconds;
     applyMeta(data.meta);
     applyCopy();
     renderTimeRuler();
     renderChapters();
+    setupBackgroundVideo();
+    phoneMedia.addEventListener?.('change', () => {
+      setupBackgroundVideo();
+      syncBackgroundVideo(true);
+    });
+    videoBg?.addEventListener('loadedmetadata', () => syncBackgroundVideo(true));
     fullscreenState();
     soundState();
     $('transport-scene').textContent = copyText('transport.coldOpenScene');
@@ -337,13 +382,20 @@
   }
 
   async function boot() {
+    studio.setAttribute('aria-busy', 'true');
     try {
-      const response = await fetch('/api/journey', { headers: { Accept: 'application/json' } });
+      const response = await fetch('/api/journey', {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+      });
       if (!response.ok) throw new Error(`Journey content request failed (${response.status})`);
       init(await response.json());
     } catch (error) {
       studio.removeAttribute('aria-busy');
-      $('player-error-title').textContent = 'Journey content could not load.';
+      // Recovery controls must stay usable even when database copy is unavailable.
+      $('player-error-title').textContent = 'Journey content could not load. Please try again.';
+      $('retry').textContent = 'Try again';
+      $('player-error-link').textContent = 'View portfolio';
       $('player-error').hidden = false;
       console.error(error);
     }

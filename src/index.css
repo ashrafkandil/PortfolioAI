@@ -2039,6 +2039,28 @@ section {
         font-weight: 650;
     }
 
+    .hero-mobile-details-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+    }
+
+    .hero-mobile-details-title {
+        color: #fca5a5;
+        font-size: 0.88rem;
+        font-weight: 650;
+        line-height: 1.35;
+    }
+
+    .hero-mobile-details-subtitle {
+        color: #bdc6d0;
+        font-size: 0.76rem;
+        font-weight: 500;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
     .hero-mobile-details summary::after,
     .timeline-mobile-card summary::after,
     .project-mobile-details summary::after {

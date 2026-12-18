@@ -83,6 +83,40 @@ function ProjectCard({ project }: { project: Project }) {
             </a>
           ))}
         </div>
+        <details className="project-mobile-details">
+          <summary>Explore features, technology and links</summary>
+          <div className="project-details">
+            <h4>Key Features:</h4>
+            <ul>
+              {project.features.map((feature) => (
+                <li key={feature}>{feature}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="project-tech">
+            <h5>Technologies:</h5>
+            <div className="tech-tags">
+              {project.tech.map((tech) => (
+                <span key={tech}>{tech}</span>
+              ))}
+            </div>
+          </div>
+          <div className="project-links">
+            <button
+              type="button"
+              className="project-link project-listen"
+              onClick={() => requestNarration(project.narration)}
+              aria-label={`Listen to a summary of ${project.title}`}
+            >
+              <i className="fa-solid fa-volume-high" aria-hidden="true" /> Listen
+            </button>
+            {project.links.map((link) => (
+              <a key={link.label} href={link.url} className="project-link" target="_blank" rel="noopener noreferrer">
+                <i className={link.icon} aria-hidden="true" /> {link.label}
+              </a>
+            ))}
+          </div>
+        </details>
       </article>
     </FadeIn>
   );

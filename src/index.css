@@ -2221,20 +2221,21 @@ section {
     }
 
     .project-experience-ticker-track {
-        width: 100%;
-        animation: none;
+        width: max-content;
+        animation: project-experience-ticker-scroll 18s linear infinite;
+    }
+
+    /* Touch browsers can keep :hover after a tap; don't let that freeze the ticker. */
+    .project-card:hover .project-experience-ticker-track {
+        animation-play-state: running;
     }
 
     .project-experience-ticker-text {
-        max-width: 100%;
-        padding-right: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        max-width: none;
+        padding-right: 3rem;
+        overflow: visible;
+        text-overflow: clip;
         font-size: 0.75rem;
-    }
-
-    .project-experience-ticker-text[aria-hidden='true'] {
-        display: none;
     }
 
     .project-header {

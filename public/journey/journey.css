@@ -39,11 +39,14 @@
   .sound-bars{width:40px;height:40px}
   .portfolio-button,.hire-button,.home-button{min-height:40px;margin-left:0;padding-inline:8px;font-size:10px}
   .portfolio-button{white-space:nowrap}
+  .stage-poster,.stage-video{object-fit:contain;object-position:center}
   .opening-copy{left:6%;right:6%;bottom:5%;max-width:88%;max-height:75%;overflow-y:auto;overscroll-behavior:contain}
   .opening-copy h2{font-size:clamp(62px,18vw,96px)}
   .opening-statement{max-width:32ch;font-size:14px;line-height:1.45}
   .film-start{min-height:44px;margin-top:8px;padding:10px 0;font-size:10px}
-  .chapter-copy{left:6%;right:6%;bottom:5%;width:auto;max-width:none;max-height:64%;overflow-y:auto;overscroll-behavior:contain;padding:12px;border:1px solid #ffffff12;border-radius:8px;background:#050a0bdd;backdrop-filter:blur(8px)}
+  .stage{background:#050808}
+  .studio.film-started .stage-shade{background:none}
+  .chapter-copy{left:6%;right:6%;bottom:5%;width:auto;max-width:none;max-height:64%;overflow-y:auto;overscroll-behavior:contain;padding:12px;background:transparent;opacity:1;backdrop-filter:none}
   .chapter-copy h2{font-size:clamp(38px,10vw,54px);line-height:.98;margin-bottom:10px}
   .chapter-copy>p:not(.scene-eyebrow):not(.keywords):not(.development){font-size:13px;line-height:1.5}
   .chapter-copy .scene-eyebrow{margin-bottom:8px}

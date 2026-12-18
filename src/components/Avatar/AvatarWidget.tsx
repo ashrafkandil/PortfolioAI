@@ -96,10 +96,7 @@ function spotlight(anchor: string): void {
 
 function greetingFor(name: string, welcomeMessage?: string): string {
   const first = name.split(' ')[0];
-  if (welcomeMessage) {
-    return welcomeMessage.replace('{name}', name).replace('{first}', first);
-  }
-  return `Hi! I'm the virtual assistant for ${name}. Ask me about ${first}'s projects, experience, skills, or how to get in touch.`;
+  return (welcomeMessage ?? '').replace('{name}', name).replace('{first}', first);
 }
 
 /**
@@ -557,7 +554,7 @@ export default function AvatarWidget({ profile, view, onNavigate, avatarSettings
         aria-label={open ? `Close ${first}'s assistant` : `Open ${first}'s assistant`}
         aria-describedby={hovered && !open ? avatarHintId : undefined}
       >
-        <img src={profile.avatarImage ?? '/images/Me_2.png'} alt="" width={64} height={64} />
+        {profile.avatarImage && <img src={profile.avatarImage} alt="" width={64} height={64} />}
         <span className="avatar-wave" aria-hidden="true">
           <span />
           <span />

@@ -70,6 +70,7 @@ export function createResumeApiRouter({ compose, render } = {}) {
 
   router.get('/', async (_req, res, next) => {
     try {
+      res.setHeader('Cache-Control', 'no-store');
       res.json({ resumes: await listResumeTypes() });
     } catch (error) {
       next(error);

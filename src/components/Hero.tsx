@@ -127,7 +127,7 @@ export default function Hero({ profile, social, about, experience, showPortrait 
               <img src={profile.image} alt={`Photo of ${profile.name}`} />
             </div>
             <div className="hero-mobile-heading">
-              <p className="hero-mobile-eyebrow">Software engineering · Architecture · AI</p>
+              <p className="hero-mobile-eyebrow">{profile.role}</p>
               <h1 className="hero-mobile-title">{profile.name}</h1>
               <p className="hero-mobile-role">{profile.role}</p>
             </div>
@@ -149,7 +149,16 @@ export default function Hero({ profile, social, about, experience, showPortrait 
           </div>
           <SocialLinks links={social} className="social-links" />
           <details className="hero-mobile-details">
-            <summary>About {profile.name.split(' ')[0]} and career highlights</summary>
+            <summary>
+              <span className="hero-mobile-details-heading">
+                <span className="hero-mobile-details-title">
+                  {profile.sidebarTitle}
+                </span>
+                <span className="hero-mobile-details-subtitle">
+                  {profile.sidebarSubtitle}
+                </span>
+              </span>
+            </summary>
             <p className="hero-mobile-bio">{profile.shortBio}</p>
             <ul className="hero-mobile-facts">
               {facts.map((fact) => (

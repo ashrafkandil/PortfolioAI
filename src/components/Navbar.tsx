@@ -15,16 +15,6 @@ interface NavbarProps {
   navLinks?: NavLink[];
 }
 
-const DEFAULT_LINKS: NavLink[] = [
-  { key: 'home', label: 'Overview' },
-  { key: 'about', label: 'About' },
-  { key: 'experience', label: 'Experience' },
-  { key: 'projects', label: 'Projects' },
-  { key: 'personal', label: 'My Lab' },
-  { key: 'resume', label: 'Resume' },
-  { key: 'contact', label: 'Contact' },
-];
-
 export default function Navbar({ siteName, image, showPortrait = false, active, onNavigate, navLinks }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -37,7 +27,7 @@ export default function Navbar({ siteName, image, showPortrait = false, active, 
     onNavigate(view);
   };
 
-  const links = navLinks ?? DEFAULT_LINKS;
+  const links = navLinks ?? [];
 
   return (
     <nav className="navbar">
@@ -52,7 +42,17 @@ export default function Navbar({ siteName, image, showPortrait = false, active, 
             }}
           >
             <span className="nav-avatar" aria-hidden="true">
-              {showPortrait && image ? <img src={image} alt="" /> : 'AK'}
+              {showPortrait && image ? (
+                <img src={image} alt="" />
+              ) : (
+                siteName
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((word) => word[0])
+                  .join('')
+                  .toUpperCase()
+              )}
             </span>
             <span className="logo-text">{siteName}</span>
           </a>
@@ -68,9 +68,6 @@ export default function Navbar({ siteName, image, showPortrait = false, active, 
             <span />
           </button>
           <ul className={`nav-menu${menuOpen ? ' active' : ''}`} id="navMenu">
-            <li>
-              <a href="/" className="nav-link">Home</a>
-            </li>
             {links.map((link) => (
               <li key={link.key}>
                 <a
@@ -84,7 +81,7 @@ export default function Navbar({ siteName, image, showPortrait = false, active, 
                     if (isViewId(link.key)) open(link.key);
                   }}
                 >
-                  {link.key === 'home' && link.label === 'Home' ? 'Overview' : link.label}
+                  {link.label}
                 </a>
               </li>
             ))}

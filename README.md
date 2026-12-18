@@ -36,66 +36,54 @@ npm test   # Vitest: answer logic, API routes, widget behaviour
 
 ## Data and the database
 
-The site reads its content from a small SQLite database
-(`server/data/portfolio.db` by default) on **every** request - the server queries
-it live, so there is no build step in the loop and no cache to bust. The browser
-refreshes the API data every five seconds (and when a background tab becomes
-active again), so a committed edit made with any SQLite IDE appears without a
-manual page reload.
+The deployed site reads content from Turso on every API request, with no cached
+content response or build-time content bundle. The browser refreshes portfolio
+data every five seconds (and when a background tab becomes active again), so
+committed database edits appear without a manual page reload. Local development
+and tests may use SQLite.
 
-The database is the **source of truth**; `server/seed-data.json` is only its
-bootstrap data. `npm run seed` only fills an empty database and never tries to
-sync an existing database back to the JSON file. Changes made in a database IDE
-are retained and served live; they are not exported to `seed-data.json`.
+Turso is the deployed runtime's only content source. The server initializes and
+migrates schema at startup but never seeds or backfills content. `server/seed-data.json`
+is used only by the explicit `npm run seed` maintenance command for a new local
+database; database edits are never copied back into it.
 
 | Task | Command |
 |---|---|
 | Fill an empty database from `seed-data.json` | `npm run seed` |
-| Reset an existing database back to `seed-data.json` (**wipes data**) | `npm run seed:force` |
+| Reset an existing database back to `seed-data.json` (**wipes data**) | Set `ALLOW_DB_WIPE=1`, then `npm run seed -- --force` |
 | Write a timestamped backup copy | `npm run db:backup` |
 | Build and run the site locally | `npm run deploy:local` |
 
-The website never runs either seed command. Its pages and API responses read the
-configured SQLite database directly. Use the seed commands only when you
-explicitly want to populate or reset a database from `seed-data.json`.
+The website never runs either seed command. Use them only when explicitly
+populating or resetting a local database from `seed-data.json`.
 
-**Point the database somewhere durable.** Set `DB_PATH` (see `.env.example`) to a
-single absolute path shared by the server and your SQLite IDE. All tools must
-open the same database file; editing a copied database will not change the
-running site. WAL mode and a busy timeout let readers and a single writer
-cooperate, but do not replace the database file while the server is running.
-The server reads a consistent snapshot per API request and detects committed
-changes on the next refresh. For example:
+For local SQLite development, set `DB_PATH` (see `.env.example`) to an absolute
+path shared by the server and your SQLite IDE. The deployed runtime ignores
+`DB_PATH` and requires Turso. For example:
 
 ```bash
 DB_PATH=/var/lib/portfolio/portfolio.db
 ```
 
 Set `DB_PATH` in `.env` on Windows as well, using a full path such as
-`DB_PATH=C:\Users\you\data\portfolio.db`. Content edited in the database is
-durable; the JSON seed uses stable string IDs for records.
+`DB_PATH=C:\Users\you\data\portfolio.db`.
 
 ## Checks and local deployment
 
 The entrance page's **My engineering philosophy** quote is stored in
-`profile.engineering_philosophy` (the row with `id = 1`) in SQLite. Edit that
-field in your database editor; the page picks up committed changes on its next
-five-second refresh. The attribution uses `profile.name`. Set the quote to an
-empty string to hide the section. Existing databases receive the initial quote
-through an additive migration when the API starts; restart the API after
-updating the application. Later starts and seed runs preserve your edits.
+`profile.engineering_philosophy` in the configured database. Set it to an empty
+string to hide the section; the API never supplies a default quote.
 
 GitHub Actions runs the test suite and production build on pushes and pull
 requests. It does not deploy the site: GitHub-hosted runners cannot deploy to
 your local computer, and no hosted destination is configured.
 
-For a local production-style run, use `npm run deploy:local`. It builds the
-frontend and starts the Express server using the existing database at
-`http://localhost:3001` (or the port set in `.env`). Keep the server process
-running to serve the built site. Before deploying to any remote environment,
-choose a host and persistent database location; do not put the local SQLite
-database or its backups in Git.
+For a local production-style run, configure both Turso credentials and use
+`npm run deploy:local`. It builds the frontend and starts the Express server at
+`http://localhost:3001` (or the port set in `.env`). `npm start` always enables
+production mode and requires Turso. Use `npm run dev` for local SQLite
+development. Keep database files, backups, and credentials out of Git.
 
 The entrance, portfolio, and cinematic Journey are served together from one
-build. See [docs/deployment.md](docs/deployment.md) for routes, setup, persistent
-storage requirements, and container setup.
+build. See [docs/deployment.md](docs/deployment.md) for routes, Turso setup, and
+container deployment.

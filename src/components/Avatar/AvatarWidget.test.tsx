@@ -6,6 +6,13 @@ import { requestNarration } from './avatarBus';
 import { applyPronunciation, pickVoice, type Pronunciation } from './speech';
 
 const profile = { name: 'Ashraf Kandil', image: 'images/Me_1.png', avatarImage: '/images/Me_2.png' };
+const avatarSettings = {
+  image: '',
+  welcomeMessage: "Hi! I'm the virtual assistant for {name}. Ask me about {first}'s projects, experience, skills, or how to get in touch.",
+};
+
+const renderWidget = (props: Partial<Parameters<typeof AvatarWidget>[0]> = {}) =>
+  render(<AvatarWidget profile={profile} avatarSettings={avatarSettings} {...props} />);
 
 class FakeUtterance {
   text: string;
@@ -68,22 +75,28 @@ const openPanel = () => fireEvent.click(screen.getByRole('button', { name: "Open
 
 describe('AvatarWidget', () => {
   it('uses the alternate portrait only for the avatar launcher', () => {
-    const { container } = render(<AvatarWidget profile={profile} />);
+    const { container } = renderWidget();
 
     expect(container.querySelector('.avatar-launcher img')?.getAttribute('src')).toBe('/images/Me_2.png');
     expect(container.querySelector('.avatar-launcher img')?.getAttribute('src')).not.toBe(profile.image);
   });
 
   it('starts collapsed and opens with a greeting', () => {
-    render(<AvatarWidget profile={profile} />);
+    renderWidget();
     expect(screen.queryByRole('dialog')).toBeNull();
     openPanel();
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByText(/virtual assistant for Ashraf Kandil/)).toBeTruthy();
   });
 
+  it('does not synthesize a welcome message when the database copy is empty', () => {
+    renderWidget({ avatarSettings: { image: '', welcomeMessage: '' } });
+    openPanel();
+    expect(screen.queryByText(/virtual assistant for Ashraf Kandil/)).toBeNull();
+  });
+
   it('stays silent until Play is pressed', () => {
-    render(<AvatarWidget profile={profile} />);
+    renderWidget();
     openPanel();
     expect(speechSynthesisMock.speak).not.toHaveBeenCalled();
 
@@ -93,7 +106,7 @@ describe('AvatarWidget', () => {
   });
 
   it('sends a typed question and shows the answer', async () => {
-    render(<AvatarWidget profile={profile} />);
+    renderWidget();
     openPanel();
     fireEvent.change(screen.getByRole('textbox', { name: 'Your question' }), {
       target: { value: 'Where is he based?' },
@@ -106,7 +119,7 @@ describe('AvatarWidget', () => {
   });
 
   it('speaks answers once voice is on', async () => {
-    render(<AvatarWidget profile={profile} />);
+    renderWidget();
     openPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Play voice' }));
     fireEvent.click(screen.getByRole('button', { name: 'Contact' }));
@@ -120,7 +133,7 @@ describe('AvatarWidget', () => {
     card.scrollIntoView = vi.fn();
     document.body.appendChild(card);
     const onNavigate = vi.fn();
-    render(<AvatarWidget profile={profile} view="home" onNavigate={onNavigate} />);
+    renderWidget({ view: 'home', onNavigate });
     openPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Projects' }));
 
@@ -132,7 +145,7 @@ describe('AvatarWidget', () => {
 
   it('collapses to a speech bubble after navigating, so the section is visible', async () => {
     const onNavigate = vi.fn();
-    render(<AvatarWidget profile={profile} view="home" onNavigate={onNavigate} />);
+    renderWidget({ view: 'home', onNavigate });
     openPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Projects' }));
 
@@ -150,7 +163,7 @@ describe('AvatarWidget', () => {
   });
 
   it('lets the visitor dismiss the bubble', async () => {
-    render(<AvatarWidget profile={profile} view="home" onNavigate={vi.fn()} />);
+    renderWidget({ view: 'home', onNavigate: vi.fn() });
     openPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Projects' }));
     await screen.findByRole('status');
@@ -159,7 +172,7 @@ describe('AvatarWidget', () => {
   });
 
   it('keeps the panel open when an answer has nowhere to go', async () => {
-    render(<AvatarWidget profile={profile} view="home" onNavigate={vi.fn()} />);
+    renderWidget({ view: 'home', onNavigate: vi.fn() });
     openPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Contact' }));
     await screen.findByText(/Answer to: How can I contact/);
@@ -169,7 +182,7 @@ describe('AvatarWidget', () => {
 
   it('does not navigate when the answer has no target', async () => {
     const onNavigate = vi.fn();
-    render(<AvatarWidget profile={profile} view="home" onNavigate={onNavigate} />);
+    renderWidget({ view: 'home', onNavigate });
     openPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Contact' }));
     await screen.findByText(/Answer to: How can I contact/);
@@ -182,12 +195,12 @@ describe('AvatarWidget', () => {
       release = resolve;
     });
     const onNavigate = vi.fn();
-    const { rerender } = render(<AvatarWidget profile={profile} view="home" onNavigate={onNavigate} />);
+    const { rerender } = renderWidget({ view: 'home', onNavigate });
     openPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Projects' }));
 
     // The visitor opens Experience themselves before the reply lands.
-    rerender(<AvatarWidget profile={profile} view="experience" onNavigate={onNavigate} />);
+    rerender(<AvatarWidget profile={profile} avatarSettings={avatarSettings} view="experience" onNavigate={onNavigate} />);
     await act(async () => release());
 
     await screen.findByText(/Answer to: What projects/);
@@ -196,7 +209,7 @@ describe('AvatarWidget', () => {
   });
 
   it('closes with the close button and with Escape', () => {
-    render(<AvatarWidget profile={profile} />);
+    renderWidget();
     openPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Close assistant' }));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -207,18 +220,18 @@ describe('AvatarWidget', () => {
   });
 
   it('can be hidden for the rest of the visit', () => {
-    const { unmount } = render(<AvatarWidget profile={profile} />);
+    const { unmount } = renderWidget();
     openPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Hide assistant for this visit' }));
     expect(screen.queryByRole('button', { name: /assistant/ })).toBeNull();
 
     unmount();
-    render(<AvatarWidget profile={profile} />);
+    renderWidget();
     expect(screen.queryByRole('button', { name: /assistant/ })).toBeNull();
   });
 
   it('narrates project text on request', async () => {
-    render(<AvatarWidget profile={profile} />);
+    renderWidget();
     await act(async () => requestNarration('Project X. It does things.'));
 
     expect(screen.getByText('Project X. It does things.')).toBeTruthy();

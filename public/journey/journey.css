@@ -38,7 +38,7 @@
   .sound-bars{width:40px;height:40px}
   .portfolio-button,.hire-button,.home-button{min-height:40px;margin-left:0;padding-inline:8px;font-size:10px}
   .portfolio-button{white-space:nowrap}
-  .stage-poster,.stage-video{object-fit:cover;object-position:top}
+  .stage-poster,.stage-video{object-fit:contain;object-position:center}
   .stage-video{z-index:1}
   .scanlines{display:none}
   .opening-copy,.chapter-copy{opacity:1;filter:none;text-shadow:0 2px 5px #000,0 0 16px #000}

@@ -16,3 +16,6 @@ deployment-data/
 .vercel
 /graphify-out
 /journey-samples
+# Temp analysis files generated during film audio replacement
+film_audio.wav
+score_b_trimmed.m4a

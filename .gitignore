@@ -14,3 +14,5 @@ server/data/backups/
 server/data/portfolio.sqbpro
 deployment-data/
 .vercel
+/graphify-out
+/journey-samples

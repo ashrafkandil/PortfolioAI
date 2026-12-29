@@ -964,16 +964,16 @@
   "journey": {
     "settings": {
       "title": "Ashraf Kandil — The Architect's Journey",
-      "description": "Seven chapters. 54 seconds. Three decades of software engineering, architecture and applied AI.",
+      "description": "Seven chapters. 53 seconds. Three decades of software engineering, architecture and applied AI.",
       "ogTitle": "Ashraf Kandil — The Architect's Journey",
       "ogDescription": "Seven chapters through three decades of building software.",
       "themeColor": "#090c0e",
-      "durationSeconds": 54
+      "durationSeconds": 53.5
     },
     "copy": {
       "page.sequencePrefix": "SEQ_01 · ",
       "page.sequenceName": "THE_ARCHITECTS_JOURNEY",
-      "page.sequenceSuffix": "_54s.mp4",
+      "page.sequenceSuffix": "_53s-2k.mp4",
       "page.brandFirst": "ASHRAF",
       "page.brandLast": "KANDIL",
       "page.returnLabel": "Return to the cold open",
@@ -990,10 +990,10 @@
       "opening.statement": "Engineering systems.",
       "opening.statementEmphasis": "Designing intelligence.",
       "opening.playLabel": "▶ PLAY FILM",
-      "opening.durationLabel": "54 SECONDS",
+      "opening.durationLabel": "53 SECONDS",
       "stage.studioLabel": "The Architect's Journey film player",
       "stage.posterAlt": "Ashraf at a workstation with monitors, a keyboard and coffee.",
-      "stage.videoLabel": "The Architect's Journey, seven chapters in 54 seconds",
+      "stage.videoLabel": "The Architect's Journey, seven chapters in 53 seconds",
       "stage.stageLabel": "Film. Space to play or pause.",
       "stage.loading": "LOADING FILM…",
       "stage.errorTitle": "The film could not load.",
@@ -1046,7 +1046,7 @@
         "development": false
       },
       {
-        "start": 7.7,
+        "start": 7.4,
         "name": "Engineering at Scale",
         "timelineLabel": "ENGINEERING",
         "description": "I build enterprise platforms in C# and .NET — long-lived systems where reliability, integration and maintainability matter most.",
@@ -1056,7 +1056,7 @@
         "development": false
       },
       {
-        "start": 15.4,
+        "start": 14.3,
         "name": "Inside Capital Markets",
         "timelineLabel": "CAPITAL MARKETS",
         "description": "From Citi’s FUSION futures platform to RBC Capital Markets commodity-data systems, I work where accuracy is non-negotiable.",
@@ -1066,7 +1066,7 @@
         "development": false
       },
       {
-        "start": 23.1,
+        "start": 22.3,
         "name": "The Architect",
         "timelineLabel": "ARCHITECTURE",
         "description": "I refactor legacy systems, shape architecture and mentor engineers — helping complex platforms stay understandable and keep evolving.",
@@ -1076,7 +1076,7 @@
         "development": false
       },
       {
-        "start": 30.8,
+        "start": 28.8,
         "name": "The AI Evolution",
         "timelineLabel": "AI EVOLUTION",
         "description": "Building on 30+ years of systems thinking, I create retrieval-grounded assistants, agents and orchestration that connect models to real data.",
@@ -1086,7 +1086,7 @@
         "development": false
       },
       {
-        "start": 38.5,
+        "start": 38.1,
         "name": "Building the Future",
         "timelineLabel": "BUILDING THE FUTURE",
         "description": "I’m building IntelliKnowledge for evidence-grounded document Q&A with citations, MarketMind AI for commodity market intelligence, and IntelliQuery for governed natural-language database analytics.",
@@ -1096,7 +1096,7 @@
         "development": true
       },
       {
-        "start": 46.2,
+        "start": 45.8,
         "name": "The Next Chapter",
         "timelineLabel": "NEXT CHAPTER",
         "description": "I’m open to conversations about AI engineering, platform architecture and intelligent products. Let’s talk about what comes next.",

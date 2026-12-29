@@ -1,0 +1,11 @@
+
+ {
+  
+
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://tokenharbor.ai/v1",
+    "ANTHROPIC_AUTH_TOKEN":"thk_live_parrofRQF0Pq0gnvf0rU7aCclWxvY3UlstOGq_I4Ksknh7n2IPRW3bPJrovmczAw",
+    "ANTHROPIC_API_KEY": "",
+    "ANTHROPIC_MODEL": "mimo-v2.6-flash:free"
+  }
+}

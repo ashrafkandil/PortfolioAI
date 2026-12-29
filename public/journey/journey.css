@@ -38,18 +38,19 @@
   .sound-bars{width:40px;height:40px}
   .portfolio-button,.hire-button,.home-button{min-height:40px;margin-left:0;padding-inline:8px;font-size:10px}
   .portfolio-button{white-space:nowrap}
-  .stage-poster,.stage-video{object-fit:contain;object-position:center}
+  .stage-poster,.stage-video{object-fit:cover;object-position:top}
   .stage-video{z-index:1}
   .scanlines{display:none}
   .opening-copy,.chapter-copy{opacity:1;filter:none;text-shadow:0 2px 5px #000,0 0 16px #000}
   .opening-copy *,.chapter-copy *{opacity:1;filter:none}
-  .opening-copy{left:6%;right:6%;top:auto;bottom:5%;transform:none;max-width:88%;max-height:75%;overflow-y:auto;overscroll-behavior:contain}
+  /* Match the laptop text placement: same overlay position over the film */
+  .opening-copy,.chapter-copy{position:absolute;left:4%;top:50%;bottom:auto;transform:translateY(-50%);max-width:58%}
+  .chapter-copy{max-width:min(90%,1050px);width:fit-content}
   .opening-copy h2{font-size:clamp(62px,18vw,96px)}
   .opening-statement{max-width:32ch;font-size:14px;line-height:1.45}
   .film-start{min-height:44px;margin-top:8px;padding:10px 0;font-size:10px}
   .stage{background:#050808}
   .studio.film-started .stage-shade{background:none}
-  .chapter-copy{left:6%;right:6%;top:auto;bottom:5%;width:fit-content;height:calc(100% - 10px);max-width:90%;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px;background:linear-gradient(90deg,rgba(3,7,8,.88) 0%,rgba(3,7,8,.72) 70%,rgba(3,7,8,0) 100%);border-radius:4px;box-shadow:0 2px 14px #000,0 1px 3px #000;opacity:1;backdrop-filter:none;transform:none;color:#ffffff}
   .chapter-copy h2{font-size:clamp(38px,10vw,54px);line-height:.98;margin-bottom:10px}
   .chapter-copy>p:not(.scene-eyebrow):not(.keywords):not(.development){font-size:13px;line-height:1.5}
   .chapter-copy .scene-eyebrow{margin-bottom:8px}

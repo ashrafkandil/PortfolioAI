@@ -28,6 +28,12 @@ function statements() {
       args: [chapter.start ?? 0, chapter.name ?? '', chapter.timelineLabel ?? chapter.name ?? '', chapter.description ?? '', chapter.keywords ?? '', chapter.href ?? '', chapter.link ?? '', chapter.development ? 1 : 0, index],
     });
   });
+  const siteMeta = source.siteMeta ?? {};
+  out.push({ sql: 'DELETE FROM site_meta WHERE id = 1', args: [] });
+  out.push({
+    sql: `INSERT INTO site_meta (id, seo_title, seo_description, og_title, og_description, og_url, theme_color) VALUES (1, ?, ?, ?, ?, ?, ?)`,
+    args: [siteMeta.seoTitle ?? '', siteMeta.seoDescription ?? '', siteMeta.ogTitle ?? '', siteMeta.ogDescription ?? '', siteMeta.ogUrl ?? '', siteMeta.themeColor ?? '#0a0a0a'],
+  });
   return out;
 }
 
